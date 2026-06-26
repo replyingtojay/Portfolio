@@ -9,8 +9,14 @@ const observer = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 
-// loading screen
+// loading screen — guarantee the signature has time to finish drawing
+const MIN_LOADER_TIME = 2000; // ms
+const loadStart = Date.now();
+
 window.addEventListener('load', () => {
   const loader = document.getElementById('loader');
-  if (loader) loader.classList.add('loaded');
+  if (!loader) return;
+  const elapsed = Date.now() - loadStart;
+  const remaining = Math.max(0, MIN_LOADER_TIME - elapsed);
+  setTimeout(() => loader.classList.add('loaded'), remaining);
 });
