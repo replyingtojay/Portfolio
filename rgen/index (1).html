@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Tag Generator — heyojayy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Tiny5&family=DotGothic16&family=Rubik+Pixels&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pixeltag.css">
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <h1>PIXEL TAG<br>GENERATOR</h1>
+    <p class="subtitle">// rank tags, role badges &amp; prefixes — pixel perfect</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-stage">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="preview-actions">
+        <label class="field-label">Preview zoom</label>
+        <input type="range" id="zoomRange" min="2" max="16" value="8">
+
+        <label class="field-label">Max export size</label>
+        <select id="maxSize">
+          <option value="64">64 × 64</option>
+          <option value="128">128 × 128</option>
+          <option value="256" selected>256 × 256</option>
+        </select>
+        <p class="hint">Image is capped to this size — actual output may be smaller depending on content.</p>
+        <p id="sizeReadout" class="hint size-readout"></p>
+
+        <div class="action-buttons">
+          <button id="copyBtn" class="btn btn-primary">Copy PNG</button>
+          <button id="saveBtn" class="btn btn-ghost">Save PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls-panel">
+
+      <section class="control-group">
+        <h2>Text</h2>
+        <label class="field-label">Tag text</label>
+        <input type="text" id="textInput" value="NOGARD" maxlength="40">
+
+        <label class="field-label">Font</label>
+        <select id="fontFamily">
+          <option value="bitmap5x5">Bitmap 5×5 (hand-drawn)</option>
+          <option value="Press Start 2P">Press Start 2P</option>
+          <option value="VT323">VT323</option>
+          <option value="Pixelify Sans" selected>Pixelify Sans</option>
+          <option value="Silkscreen">Silkscreen</option>
+          <option value="Tiny5">Tiny5</option>
+          <option value="DotGothic16">DotGothic16</option>
+          <option value="Rubik Pixels">Rubik Pixels</option>
+        </select>
+
+        <label class="field-label">Glyph / font size (px)</label>
+        <select id="glyphSize">
+          <option value="5">Tiny (5px — bitmap font only)</option>
+          <option value="8">Small (8px)</option>
+          <option value="12" selected>Medium (12px)</option>
+          <option value="16">Large (16px)</option>
+          <option value="24">XL (24px)</option>
+        </select>
+      </section>
+
+      <section class="control-group">
+        <h2>Icon</h2>
+        <label class="field-label">Icon source</label>
+        <select id="iconSource">
+          <option value="none">None</option>
+          <option value="preset">Preset icon</option>
+          <option value="symbolPicker">Symbol picker</option>
+          <option value="emoji">Emoji / symbol (type manually)</option>
+          <option value="upload">Upload image</option>
+        </select>
+
+        <div id="iconPresetWrap" class="hidden">
+          <label class="field-label">Choose icon</label>
+          <select id="iconPreset">
+            <option value="crown">Crown</option>
+            <option value="star">Star</option>
+            <option value="shield">Shield</option>
+            <option value="heart">Heart</option>
+            <option value="bolt">Bolt</option>
+            <option value="gem">Gem</option>
+            <option value="gear">Gear</option>
+            <option value="wrench">Wrench</option>
+          </select>
+        </div>
+
+        <div id="iconEmojiWrap" class="hidden">
+          <label class="field-label">Emoji or symbol</label>
+          <input type="text" id="iconInput" placeholder="e.g. ★ or paste emoji" maxlength="4">
+        </div>
+
+        <div id="symbolPickerWrap" class="hidden">
+          <label class="field-label">Pick a symbol</label>
+          <select id="symbolCategory"></select>
+          <div id="symbolGrid" class="symbol-grid"></div>
+          <p class="hint">Selected: <span id="symbolSelectedPreview">★</span></p>
+        </div>
+
+        <div id="iconUploadWrap" class="hidden">
+          <label class="field-label">Upload icon image</label>
+          <input type="file" id="iconUpload" accept="image/*">
+          <p class="hint">PNG with transparency works best. Will be resized to match text height.</p>
+        </div>
+
+        <div id="iconSpacingWrap" class="hidden">
+          <label class="field-label">Icon ↔ text spacing (px)</label>
+          <input type="number" id="iconSpacing" value="1" min="0" max="10">
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Text Color</h2>
+        <label class="field-label">Color 1</label>
+        <input type="color" id="textColor1" value="#F1E5D1">
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="gradientToggle">
+          <span>Use gradient (2 colors)</span>
+        </label>
+
+        <div id="gradientColor2Wrap" class="hidden">
+          <label class="field-label">Color 2</label>
+          <input type="color" id="textColor2" value="#B0532A">
+
+          <label class="field-label">Gradient direction</label>
+          <select id="gradientDirection">
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Text Shadow</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="shadowToggle">
+          <span>Enable shadow</span>
+        </label>
+        <div id="shadowOptions" class="hidden">
+          <label class="field-label">Position</label>
+          <select id="shadowPosition">
+            <option value="below">Below</option>
+            <option value="right">Right</option>
+            <option value="below-right">Below-right</option>
+          </select>
+          <label class="field-label">Color</label>
+          <input type="color" id="shadowColor" value="#1C1611">
+
+          <label class="field-label">Opacity (%)</label>
+          <input type="number" id="shadowOpacity" value="60" min="0" max="100">
+
+          <label class="field-label">Blur (px)</label>
+          <input type="number" id="shadowBlur" value="3" min="0" max="20">
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Box Outline</h2>
+        <p class="hint">Outlines the box edge(s) — text itself is no longer outlined directly.</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="outlineToggle">
+          <span>Enable outline</span>
+        </label>
+        <div id="outlineOptions" class="hidden">
+          <label class="field-label">Outline color</label>
+          <input type="color" id="outlineColor" value="#1C1611">
+
+          <label class="field-label">Outline thickness (px)</label>
+          <input type="number" id="outlineThickness" value="1" min="1" max="6">
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="outlineShadowToggle">
+            <span>Add shadow to outline (depth effect)</span>
+          </label>
+          <div id="outlineShadowOptions" class="hidden">
+            <label class="field-label">Outline shadow position</label>
+            <select id="outlineShadowPosition">
+              <option value="below">Below</option>
+              <option value="right">Right</option>
+              <option value="below-right">Below-right</option>
+            </select>
+
+            <label class="field-label">Outline shadow color</label>
+            <input type="color" id="outlineShadowColor" value="#1C1611">
+
+            <label class="field-label">Outline shadow opacity (%)</label>
+            <input type="number" id="outlineShadowOpacity" value="50" min="0" max="100">
+
+            <label class="field-label">Outline shadow blur (px)</label>
+            <input type="number" id="outlineShadowBlur" value="3" min="0" max="20">
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="iconOutlineToggle" checked>
+            <span>Also outline icon shape (when icon box is transparent)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Background</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="bgToggle" checked>
+          <span>Show background box</span>
+        </label>
+        <div id="bgOptions">
+          <label class="checkbox-row">
+            <input type="checkbox" id="bgTransparent">
+            <span>Transparent (no fill — outline still works if enabled)</span>
+          </label>
+
+          <div id="bgColorWrap">
+            <label class="field-label">Background color</label>
+            <input type="color" id="bgColor" value="#241D17">
+          </div>
+
+          <label class="field-label">Padding — vertical (px)</label>
+          <input type="number" id="bgPadding" value="2" min="0" max="16">
+
+          <label class="field-label">Extra width / padding — horizontal (px)</label>
+          <input type="number" id="bgPaddingH" value="0" min="0" max="32">
+          <p class="hint">Adds extra space on the left and right only — use this to make the tag wider without changing its height.</p>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="roundedToggle">
+            <span>Rounded corners</span>
+          </label>
+          <div id="roundedOptions" class="hidden">
+            <label class="field-label">Corner radius (px)</label>
+            <input type="number" id="cornerRadius" value="3" min="1" max="24">
+          </div>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>Layout</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="separateBoxesToggle">
+          <span>Separate icon &amp; text into two boxes</span>
+        </label>
+        <p class="hint">[ ★ ] [ Text ] instead of [ ★ Text ]. Only applies when an icon is set.</p>
+
+        <div id="separateBoxesOptions" class="hidden">
+          <label class="field-label">Gap between boxes (px)</label>
+          <input type="number" id="boxGap" value="2" min="0" max="20">
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="iconBgTransparent">
+            <span>Icon box transparent (no fill)</span>
+          </label>
+
+          <div id="iconBgColorWrap">
+            <label class="field-label">Icon box background color</label>
+            <input type="color" id="iconBgColor" value="#8A4222">
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <footer>
+    part of <a href="/" class="footer-link">heyojayy.pages.dev</a>
+  </footer>
+
+</div>
+
+<script src="font5x5.js"></script>
+<script src="iconPresets.js"></script>
+<script src="symbolData.js"></script>
+<script src="pixeltag.js"></script>
+
+</body>
+</html>
