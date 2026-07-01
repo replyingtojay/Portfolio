@@ -136,61 +136,12 @@ nav{
   z-index: 10;
 }
 
-/* ---------- HAMBURGER MENU ---------- */
-.hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  z-index: 10;
-  transition: all 0.3s ease;
-}
-
-.hamburger-line {
-  width: 25px;
-  height: 2.5px;
-  background: var(--ink);
-  border-radius: 2px;
-  transition: all 0.3s ease;
-  transform-origin: center;
-}
-
-/* Hamburger animation when open */
-.hamburger.active .hamburger-line:nth-child(1) {
-  transform: rotate(45deg) translate(5px, 5px);
-}
-
-.hamburger.active .hamburger-line:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.hamburger.active .hamburger-line:nth-child(3) {
-  transform: rotate(-45deg) translate(5px, -5px);
-}
-
-[data-theme="dark"] .hamburger-line {
-  background: var(--ink);
-}
-
-.nav-links {
+.nav-right {
   display: flex;
-  gap: 28px;
   align-items: center;
+  gap: 12px;
+  z-index: 10;
 }
-
-.nav-links a{
-  color:var(--ink);
-  text-decoration:none;
-  font-size:14px;
-  font-weight:500;
-  opacity:0.75;
-  transition: opacity 0.2s ease, color 0.2s ease;
-}
-.nav-links a:hover{ opacity:1; color:var(--terracotta); }
 
 /* ---------- THEME TOGGLE BUTTON ---------- */
 .theme-toggle {
@@ -238,15 +189,70 @@ nav{
   color: #b06a4a;
 }
 
+/* ---------- HAMBURGER MENU ---------- */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  transition: all 0.3s ease;
+}
+
+.hamburger-line {
+  width: 25px;
+  height: 2.5px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+
+/* Hamburger animation when open */
+.hamburger.active .hamburger-line:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+  transform: rotate(-45deg) translate(5px, -5px);
+}
+
+[data-theme="dark"] .hamburger-line {
+  background: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.nav-links a{
+  color:var(--ink);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  opacity:0.75;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+.nav-links a:hover{ opacity:1; color:var(--terracotta); }
+
 /* ---------- OVERLAY ---------- */
 .nav-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0,0,0,0.2);
   z-index: 8;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.3s ease;
 }
 
 .nav-overlay.active {
@@ -615,40 +621,46 @@ footer {
   
   .nav-links {
     position: fixed;
-    top: 0;
-    right: -100%;
-    width: 70%;
-    max-width: 320px;
-    height: 100vh;
-    background: var(--sand);
+    top: 80px;
+    right: 20px;
+    background: var(--paper);
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 24px;
-    padding: 40px 20px;
-    transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    box-shadow: -8px 0 30px rgba(0,0,0,0.1);
+    gap: 16px;
+    padding: 24px 32px;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
     z-index: 9;
-    border-left: 1px solid var(--hairline);
+    border: 1px solid var(--hairline);
+    min-width: 180px;
+    transform: scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: top right;
   }
   
   [data-theme="dark"] .nav-links {
-    background: var(--sand);
-    border-left-color: var(--hairline);
+    background: #1e1a20;
+    border-color: var(--hairline);
   }
   
   .nav-links.open {
-    right: 0;
+    transform: scale(1);
+    opacity: 1;
+    pointer-events: all;
   }
   
   .nav-links a {
-    font-size: 18px;
+    font-size: 16px;
     opacity: 0.9;
+    padding: 6px 0;
+    width: 100%;
+    text-align: center;
   }
   
-  .nav-links .theme-toggle {
-    margin-top: 12px;
-    width: auto;
+  .nav-links a:hover {
+    color: var(--terracotta);
   }
 }
 
@@ -665,6 +677,11 @@ footer {
   .contact-box {
     padding: 30px 20px;
   }
+  .nav-links {
+    right: 10px;
+    min-width: 150px;
+    padding: 20px 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -672,4 +689,4 @@ footer {
   html{ scroll-behavior:auto; }
   .eyebrow, h1.greeting, .hero p.sub, .hero-actions{ opacity:1; animation:none; }
   .fade-in{ opacity:1 !important; transform:none !important; transition:none; }
-  }
+}
