@@ -11,7 +11,37 @@ if (savedTheme === 'dark') {
   themeLabel.textContent = 'Light';
 }
 
-// Hide loading screen after 1.5s and show content with fade
+// Function to initialize fade animations
+function initFadeAnimations() {
+  const fadeElements = document.querySelectorAll('.fade-in');
+  
+  // Reset all fade elements to hidden state first
+  fadeElements.forEach(el => {
+    el.classList.remove('visible');
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+  });
+  
+  // Create observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { 
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+  
+  // Observe all elements
+  fadeElements.forEach(el => observer.observe(el));
+}
+
+// Hide loading screen after 1.5s and show content
 setTimeout(() => {
   const loadingScreen = document.getElementById('loadingScreen');
   const mainContent = document.getElementById('mainContent');
@@ -19,35 +49,8 @@ setTimeout(() => {
   loadingScreen.classList.add('hidden');
   mainContent.style.display = 'block';
   
-  // Start the fade-in animations AFTER loading screen disappears
-  setTimeout(() => {
-    // Set up the Intersection Observer for fade-in
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-
-    // Observe all fade-in elements
-    document.querySelectorAll('.fade-in').forEach(el => {
-      // Reset any existing visible class
-      el.classList.remove('visible');
-      observer.observe(el);
-    });
-    
-    // Also trigger fade for elements already in view
-    document.querySelectorAll('.fade-in').forEach(el => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight) {
-        el.classList.add('visible');
-        // We can't unobserve here because we need to keep the observer
-        // But we can check if it's already visible
-      }
-    });
-  }, 100);
+  // Initialize fade animations after content is shown
+  setTimeout(initFadeAnimations, 200);
 }, 1500);
 
 themeToggle.addEventListener('click', () => {
