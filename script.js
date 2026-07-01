@@ -1,42 +1,29 @@
-// Theme toggle functionality
-const themes = ['light', 'dark', 'nebula'];
-let currentThemeIndex = 0;
-
+// Theme toggle functionality (Light/Dark only)
 const themeToggle = document.getElementById('themeToggle');
 const themeLabel = document.getElementById('themeLabel');
 
 // Check for saved theme preference
 const savedTheme = localStorage.getItem('theme');
-if (savedTheme) {
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  currentThemeIndex = themes.indexOf(savedTheme);
-  if (currentThemeIndex === -1) currentThemeIndex = 0;
-  updateLabel(savedTheme);
+if (savedTheme === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  themeLabel.textContent = 'Dark';
+} else {
+  themeLabel.textContent = 'Light';
 }
 
 themeToggle.addEventListener('click', () => {
-  currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-  const theme = themes[currentThemeIndex];
+  const currentTheme = document.documentElement.getAttribute('data-theme');
   
-  if (theme === 'light') {
+  if (currentTheme === 'dark') {
     document.documentElement.removeAttribute('data-theme');
-    localStorage.removeItem('theme');
+    localStorage.setItem('theme', 'light');
+    themeLabel.textContent = 'Light';
   } else {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+    themeLabel.textContent = 'Dark';
   }
-  
-  updateLabel(theme);
 });
-
-function updateLabel(theme) {
-  const names = {
-    'light': 'Light',
-    'dark': 'Dark',
-    'nebula': 'Nebula'
-  };
-  themeLabel.textContent = names[theme] || 'Theme';
-}
 
 // ---------- ORIGINAL FADE-IN SCRIPT (UNTOUCHED) ----------
 const observer = new IntersectionObserver((entries) => {
