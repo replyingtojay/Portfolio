@@ -26,22 +26,41 @@ themeToggle.addEventListener('click', () => {
 });
 
 // ---------- FADE SCRIPT (FIXED) ----------
-// Wait for DOM to load
-document.addEventListener('DOMContentLoaded', function() {
-  // Add a small delay to ensure elements are rendered
-  setTimeout(function() {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { 
-      threshold: 0.1,
-      rootMargin: '0px 0px -20px 0px'
+// Use a more reliable approach
+function handleFadeIn() {
+  const fadeElements = document.querySelectorAll('.fade-in');
+  
+  // First, make sure all fade elements start hidden
+  fadeElements.forEach(el => {
+    el.classList.remove('visible');
+  });
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
     });
+  }, { 
+    threshold: 0.15
+  });
 
-    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-  }, 100);
+  fadeElements.forEach(el => observer.observe(el));
+}
+
+// Run on load with a slight delay
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(handleFadeIn, 200);
+  });
+} else {
+  setTimeout(handleFadeIn, 200);
+}
+
+// Also re-run if page is loaded via back/forward cache
+window.addEventListener('pageshow', function(event) {
+  if (event.persisted) {
+    setTimeout(handleFadeIn, 200);
+  }
 });
