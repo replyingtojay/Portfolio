@@ -1,7 +1,7 @@
 // Wait for DOM to be fully loaded
 document.addEventListener('DOMContentLoaded', function() {
   
-  // Theme toggle functionality
+  // ---------- THEME TOGGLE ----------
   const themes = ['light', 'dark', 'nebula'];
   let currentThemeIndex = 0;
 
@@ -45,9 +45,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Intersection Observer for fade-in (scroll animations)
+  // ---------- SCROLL FADE-IN ----------
   const fadeElements = document.querySelectorAll('.fade-in');
   
+  // If there are fade elements, set up the observer
   if (fadeElements.length > 0) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -57,8 +58,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       });
     }, { 
-      threshold: 0.15,
-      rootMargin: '0px 0px -50px 0px' // Slightly trigger before element is fully in view
+      threshold: 0.2,
+      rootMargin: '0px 0px -10px 0px'
     });
 
     fadeElements.forEach(el => observer.observe(el));
