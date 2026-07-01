@@ -25,14 +25,23 @@ themeToggle.addEventListener('click', () => {
   }
 });
 
-// ---------- ORIGINAL FADE SCRIPT (EXACTLY AS PROVIDED) ----------
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.15 });
+// ---------- FADE SCRIPT (FIXED) ----------
+// Wait for DOM to load
+document.addEventListener('DOMContentLoaded', function() {
+  // Add a small delay to ensure elements are rendered
+  setTimeout(function() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { 
+      threshold: 0.1,
+      rootMargin: '0px 0px -20px 0px'
+    });
 
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  }, 100);
+});
