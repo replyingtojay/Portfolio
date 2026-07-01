@@ -38,7 +38,7 @@ function updateLabel(theme) {
   themeLabel.textContent = names[theme] || 'Theme';
 }
 
-// Intersection Observer for fade-in
+// Intersection Observer for fade-in (scroll animations)
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
