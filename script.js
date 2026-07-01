@@ -25,7 +25,7 @@ themeToggle.addEventListener('click', () => {
   }
 });
 
-// ---------- ORIGINAL FADE-IN SCRIPT (COMPLETELY UNTOUCHED) ----------
+// ---------- ORIGINAL FADE SCRIPT (COMPLETELY UNTOUCHED) ----------
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
