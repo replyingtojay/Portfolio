@@ -24,35 +24,59 @@ function toggleMenu() {
   hamburger.classList.toggle('active');
   navLinks.classList.toggle('open');
   overlay.classList.toggle('active');
-  document.body.style.overflow = navLinks.classList.contains('open') ? 'hidden' : '';
+  
+  if (navLinks.classList.contains('open')) {
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = '';
+  }
 }
 
-hamburger.addEventListener('click', toggleMenu);
+hamburger.addEventListener('click', function(e) {
+  e.stopPropagation();
+  toggleMenu();
+});
 
 // Close menu when clicking a link
 document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', () => {
+  link.addEventListener('click', function(e) {
+    const targetId = this.getAttribute('href');
     if (navLinks.classList.contains('open')) {
       toggleMenu();
     }
+    // Navigate to the section after menu closes
+    setTimeout(() => {
+      if (targetId && targetId.startsWith('#')) {
+        const target = document.querySelector(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }, 300);
   });
 });
 
 // Close menu when clicking overlay
-overlay.addEventListener('click', () => {
+overlay.addEventListener('click', function() {
   if (navLinks.classList.contains('open')) {
     toggleMenu();
   }
 });
 
 // Close menu on escape key
-document.addEventListener('keydown', (e) => {
+document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && navLinks.classList.contains('open')) {
     toggleMenu();
   }
 });
 
-themeToggle.addEventListener('click', () => {
+// Prevent clicks on nav-links from closing when clicking inside
+navLinks.addEventListener('click', function(e) {
+  e.stopPropagation();
+});
+
+themeToggle.addEventListener('click', function(e) {
+  e.stopPropagation();
   const currentTheme = document.documentElement.getAttribute('data-theme');
   
   if (currentTheme === 'dark') {
