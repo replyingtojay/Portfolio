@@ -26,41 +26,21 @@ themeToggle.addEventListener('click', () => {
 });
 
 // ---------- FADE SCRIPT (FIXED) ----------
-// Use a more reliable approach
-function handleFadeIn() {
-  const fadeElements = document.querySelectorAll('.fade-in');
-  
-  // First, make sure all fade elements start hidden
-  fadeElements.forEach(el => {
-    el.classList.remove('visible');
-  });
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { 
-    threshold: 0.15
-  });
-
-  fadeElements.forEach(el => observer.observe(el));
-}
-
-// Run on load with a slight delay
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(handleFadeIn, 200);
-  });
-} else {
-  setTimeout(handleFadeIn, 200);
-}
-
-// Also re-run if page is loaded via back/forward cache
-window.addEventListener('pageshow', function(event) {
-  if (event.persisted) {
-    setTimeout(handleFadeIn, 200);
-  }
+// Force all fade-in elements to start hidden
+document.querySelectorAll('.fade-in').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.9s ease, transform 0.9s ease';
 });
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
