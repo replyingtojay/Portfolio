@@ -1,40 +1,99 @@
-// Theme toggle functionality (Light/Dark only)
-const themeToggle = document.getElementById('themeToggle');
-const themeLabel = document.getElementById('themeLabel');
-
-// Check for saved theme preference
-const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'dark') {
-  document.documentElement.setAttribute('data-theme', 'dark');
-  themeLabel.textContent = 'Dark';
-} else {
-  themeLabel.textContent = 'Light';
+/* ---------- LOADING SCREEN ---------- */
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--sand);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
 }
 
-themeToggle.addEventListener('click', () => {
-  const currentTheme = document.documentElement.getAttribute('data-theme');
-  
-  if (currentTheme === 'dark') {
-    document.documentElement.removeAttribute('data-theme');
-    localStorage.setItem('theme', 'light');
-    themeLabel.textContent = 'Light';
-  } else {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    localStorage.setItem('theme', 'dark');
-    themeLabel.textContent = 'Dark';
+#loadingScreen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Dark mode loading screen */
+[data-theme="dark"] #loadingScreen {
+  background: #121015;
+}
+
+/* Nebula mode loading screen */
+[data-theme="nebula"] #loadingScreen {
+  background: #0b0812;
+}
+
+.loader {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.loader-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  animation: loaderBounce 1.4s ease-in-out infinite both;
+}
+
+.loader-dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loader-dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+.loader-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes loaderBounce {
+  0%, 80%, 100% {
+    transform: scale(0);
+    opacity: 0.4;
   }
-});
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
 
-// ---------- FADE SCRIPT ----------
-document.addEventListener('DOMContentLoaded', function() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
+.loader-text {
+  font-family: 'Fraunces', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--clay);
+  letter-spacing: 0.15em;
+  opacity: 0.7;
+}
 
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-});
+/* ---------- THEME VARIABLES (existing) ---------- */
+:root{
+  --sand: #E8D9C2;
+  --paper: #F1E5D1;
+  --ink: #241D17;
+  --terracotta: #B0532A;
+  --terracotta-deep: #8A4222;
+  --clay: #6E5640;
+  --hairline: #CDB48C;
+  --glow: #E0A876;
+}
+
+[data-theme="dark"] {
+  --sand: #121015;
+  --paper: #1e1a20;
+  --ink: #ece4e0;
+  --terracotta: #c27a5a;
+  --terracotta-deep: #b06a4a;
+  --clay: #b8a79a;
+  --hairline: #3a2e30;
+  --glow: #b07a5a;
+}
+
+/* ... rest of your existing CSS ... */
