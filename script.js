@@ -11,34 +11,23 @@ if (savedTheme === 'dark') {
   themeLabel.textContent = 'Light';
 }
 
-// Function to initialize fade animations
-function initFadeAnimations() {
-  const fadeElements = document.querySelectorAll('.fade-in');
+// Function to check and fade in elements
+function checkFadeElements() {
+  const fadeElements = document.querySelectorAll('.fade-in:not(.visible)');
+  const windowHeight = window.innerHeight;
   
-  // Reset all fade elements to hidden state first
   fadeElements.forEach(el => {
-    el.classList.remove('visible');
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
+    const rect = el.getBoundingClientRect();
+    const elementTop = rect.top;
+    const elementBottom = rect.bottom;
+    
+    // Check if element is in viewport
+    if (elementTop < windowHeight - 50 && elementBottom > 0) {
+      el.classList.add('visible');
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }
   });
-  
-  // Create observer
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { 
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  });
-  
-  // Observe all elements
-  fadeElements.forEach(el => observer.observe(el));
 }
 
 // Hide loading screen after 1.5s and show content
@@ -49,8 +38,23 @@ setTimeout(() => {
   loadingScreen.classList.add('hidden');
   mainContent.style.display = 'block';
   
-  // Initialize fade animations after content is shown
-  setTimeout(initFadeAnimations, 200);
+  // Initial check after content shows
+  setTimeout(() => {
+    // Reset all fade elements
+    document.querySelectorAll('.fade-in').forEach(el => {
+      el.classList.remove('visible');
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+      el.style.transition = 'opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    });
+    
+    // Check immediately
+    checkFadeElements();
+    
+    // Add scroll listener
+    window.addEventListener('scroll', checkFadeElements);
+    window.addEventListener('resize', checkFadeElements);
+  }, 100);
 }, 1500);
 
 themeToggle.addEventListener('click', () => {
