@@ -11,6 +11,7 @@
   --card-bg: var(--paper);
   --border-subtle: var(--hairline);
   --shadow-color: rgba(46,38,32,0.25);
+  --theme-btn-bg: #ffffff;
 }
 
 /* ---------- THEME: DARK (fallenhalo vibe) ---------- */
@@ -27,6 +28,7 @@
   --card-bg: #241e24;
   --border-subtle: #3f2f33;
   --shadow-color: rgba(0,0,0,0.7);
+  --theme-btn-bg: #2a1e24;
 }
 
 /* ---------- THEME: NEBULA (starveilnet inspired) ---------- */
@@ -43,6 +45,7 @@
   --card-bg: #1f1830;
   --border-subtle: #3d2f54;
   --shadow-color: rgba(20,10,40,0.8);
+  --theme-btn-bg: #1f1830;
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -77,6 +80,8 @@ body::before{
 nav{
   display:flex; justify-content:space-between; align-items:center;
   padding: 32px 0;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .nav-mark{
   font-family:'JetBrains Mono', monospace;
@@ -85,7 +90,12 @@ nav{
   letter-spacing:0.04em;
   transition: color 0.3s;
 }
-.nav-links{ display:flex; gap:28px; align-items:center; }
+.nav-links{ 
+  display:flex; 
+  gap:20px; 
+  align-items:center;
+  flex-wrap: wrap;
+}
 .nav-links a{
   color:var(--ink);
   text-decoration:none;
@@ -96,46 +106,57 @@ nav{
 }
 .nav-links a:hover{ opacity:1; color:var(--terracotta); }
 
-/* Theme toggle button */
+/* ---------- THEME TOGGLE BUTTON (FIXED - MORE VISIBLE) ---------- */
 .theme-toggle {
-  background: transparent;
-  border: 1px solid var(--hairline);
+  background: var(--theme-btn-bg);
+  border: 2px solid var(--terracotta);
   border-radius: 30px;
-  padding: 6px 14px 6px 10px;
+  padding: 8px 18px 8px 14px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--terracotta);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, color 0.2s;
-  background: var(--card-bg);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 12px rgba(176, 83, 42, 0.2);
+  position: relative;
 }
 .theme-toggle:hover {
-  border-color: var(--terracotta);
-  background: var(--paper);
-}
-[data-theme="dark"] .theme-toggle,
-[data-theme="nebula"] .theme-toggle {
-  background: rgba(255,255,255,0.04);
-  border-color: var(--hairline);
-}
-[data-theme="dark"] .theme-toggle:hover,
-[data-theme="nebula"] .theme-toggle:hover {
-  background: rgba(255,255,255,0.08);
-  border-color: var(--terracotta);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(176, 83, 42, 0.35);
+  border-color: var(--terracotta-deep);
+  color: var(--terracotta-deep);
 }
 .theme-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+.theme-toggle:hover svg {
+  transform: rotate(40deg);
+}
+.theme-toggle .theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--terracotta);
+  transition: background 0.3s ease;
+}
+/* Different dot colors per theme */
+[data-theme="dark"] .theme-toggle .theme-dot {
+  background: #c27a5a;
+}
+[data-theme="nebula"] .theme-toggle .theme-dot {
+  background: #b07ad0;
 }
 
 /* ---------- HERO ---------- */
@@ -396,8 +417,10 @@ footer a{ color:var(--terracotta-deep); text-decoration:none; transition: color 
 
 @media (max-width: 600px){
   .facts{ grid-template-columns: 1fr; }
-  nav .nav-links{ gap:18px; }
+  nav .nav-links{ gap:14px; }
   .glow{ width:280px; height:280px; top:-80px; left:-40px; }
+  .theme-toggle { padding: 6px 12px 6px 10px; font-size: 12px; }
+  .theme-toggle svg { width: 15px; height: 15px; }
 }
 
 @media (prefers-reduced-motion: reduce){
