@@ -7,13 +7,8 @@
   --clay: #6E5640;
   --hairline: #CDB48C;
   --glow: #E0A876;
-  --theme-btn-bg: #ffffff;
-  --card-bg: var(--paper);
-  --border-subtle: var(--hairline);
-  --shadow-color: rgba(46,38,32,0.25);
 }
 
-/* ---------- THEME: DARK (fallenhalo vibe) ---------- */
 [data-theme="dark"] {
   --sand: #121015;
   --paper: #1e1a20;
@@ -23,26 +18,6 @@
   --clay: #b8a79a;
   --hairline: #3a2e30;
   --glow: #b07a5a;
-  --theme-btn-bg: #2a1e24;
-  --card-bg: #241e24;
-  --border-subtle: #3f2f33;
-  --shadow-color: rgba(0,0,0,0.7);
-}
-
-/* ---------- THEME: NEBULA (starveilnet inspired) ---------- */
-[data-theme="nebula"] {
-  --sand: #0b0812;
-  --paper: #171123;
-  --ink: #eae3f0;
-  --terracotta: #b07ad0;
-  --terracotta-deep: #9a5fbf;
-  --clay: #b3a2c9;
-  --hairline: #342b44;
-  --glow: #9f77d0;
-  --theme-btn-bg: #1f1830;
-  --card-bg: #1f1830;
-  --border-subtle: #3d2f54;
-  --shadow-color: rgba(20,10,40,0.8);
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -97,7 +72,7 @@ nav{
 
 /* ---------- THEME TOGGLE BUTTON ---------- */
 .theme-toggle {
-  background: var(--theme-btn-bg);
+  background: var(--paper);
   border: 2px solid var(--terracotta);
   border-radius: 30px;
   padding: 8px 18px 8px 14px;
@@ -110,11 +85,11 @@ nav{
   color: var(--terracotta);
   cursor: pointer;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 12px rgba(176, 83, 42, 0.2);
+  box-shadow: 0 2px 12px rgba(176, 83, 42, 0.15);
 }
 .theme-toggle:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(176, 83, 42, 0.35);
+  box-shadow: 0 6px 20px rgba(176, 83, 42, 0.25);
   border-color: var(--terracotta-deep);
   color: var(--terracotta-deep);
 }
@@ -130,6 +105,15 @@ nav{
 }
 .theme-toggle:hover svg {
   transform: rotate(40deg);
+}
+[data-theme="dark"] .theme-toggle {
+  background: #2a1e24;
+  border-color: #c27a5a;
+  color: #c27a5a;
+}
+[data-theme="dark"] .theme-toggle:hover {
+  border-color: #b06a4a;
+  color: #b06a4a;
 }
 
 /* ---------- HERO ---------- */
@@ -236,7 +220,7 @@ h1.greeting em{
   font-size:14px;
   font-weight:600;
   text-decoration:none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s, color 0.2s;
 }
 .btn-primary{
   background:var(--terracotta);
@@ -285,8 +269,8 @@ h1.greeting em{
   margin-top:30px;
 }
 .fact{
-  background:var(--card-bg);
-  border:1px solid var(--border-subtle);
+  background:var(--paper);
+  border:1px solid var(--hairline);
   border-radius:16px;
   padding:18px 20px;
   transition: background 0.3s, border-color 0.3s;
@@ -305,8 +289,8 @@ h1.greeting em{
 .projects{ display:flex; flex-direction:column; gap:18px; }
 
 .project-card{
-  background:var(--card-bg);
-  border:1px solid var(--border-subtle);
+  background:var(--paper);
+  border:1px solid var(--hairline);
   border-radius:20px;
   padding:28px;
   text-decoration:none;
@@ -318,7 +302,7 @@ h1.greeting em{
 }
 .project-card:hover{
   transform: translateY(-3px);
-  box-shadow: 0 16px 32px -18px var(--shadow-color);
+  box-shadow: 0 16px 32px -18px rgba(46,38,32,0.25);
   border-color: var(--terracotta);
 }
 .project-top{
@@ -351,8 +335,8 @@ h1.greeting em{
 /* ---------- SKILLS ---------- */
 .skills-cloud{ display:flex; flex-wrap:wrap; gap:10px; }
 .skill-pill{
-  border:1px solid var(--border-subtle);
-  background:var(--card-bg);
+  border:1px solid var(--hairline);
+  background:var(--paper);
   padding:9px 16px;
   border-radius:999px;
   font-size:13.5px;
@@ -364,8 +348,8 @@ h1.greeting em{
 
 /* ---------- CONTACT ---------- */
 .contact-box{
-  background: var(--card-bg);
-  border:1px solid var(--border-subtle);
+  background: linear-gradient(135deg, var(--paper), var(--sand));
+  border:1px solid var(--hairline);
   border-radius:24px;
   padding:44px 36px;
   text-align:center;
