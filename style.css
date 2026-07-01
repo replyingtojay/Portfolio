@@ -136,6 +136,23 @@ nav{
   z-index: 10;
 }
 
+.nav-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+}
+
+.nav-links a{
+  color:var(--ink);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  opacity:0.75;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+.nav-links a:hover{ opacity:1; color:var(--terracotta); }
+
 .nav-right {
   display: flex;
   align-items: center;
@@ -199,6 +216,7 @@ nav{
   cursor: pointer;
   padding: 8px;
   transition: all 0.3s ease;
+  z-index: 11;
 }
 
 .hamburger-line {
@@ -227,22 +245,6 @@ nav{
 [data-theme="dark"] .hamburger-line {
   background: var(--ink);
 }
-
-.nav-links {
-  display: flex;
-  gap: 28px;
-  align-items: center;
-}
-
-.nav-links a{
-  color:var(--ink);
-  text-decoration:none;
-  font-size:14px;
-  font-weight:500;
-  opacity:0.75;
-  transition: opacity 0.2s ease, color 0.2s ease;
-}
-.nav-links a:hover{ opacity:1; color:var(--terracotta); }
 
 /* ---------- OVERLAY ---------- */
 .nav-overlay {
@@ -615,10 +617,6 @@ footer {
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 768px) {
-  .hamburger {
-    display: flex;
-  }
-  
   .nav-links {
     position: fixed;
     top: 80px;
@@ -662,6 +660,10 @@ footer {
   .nav-links a:hover {
     color: var(--terracotta);
   }
+  
+  .hamburger {
+    display: flex;
+  }
 }
 
 @media (max-width: 600px){
@@ -689,4 +691,4 @@ footer {
   html{ scroll-behavior:auto; }
   .eyebrow, h1.greeting, .hero p.sub, .hero-actions{ opacity:1; animation:none; }
   .fade-in{ opacity:1 !important; transform:none !important; transition:none; }
-}
+  }
