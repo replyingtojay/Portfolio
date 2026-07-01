@@ -279,8 +279,8 @@ h1.greeting em{
 }
 
 .fade-in.visible {
-  opacity: 1;
-  transform: translateY(0);
+  opacity: 1 !important;
+  transform: translateY(0) !important;
 }
 
 .btn{
@@ -454,5 +454,5 @@ footer a{ color:var(--terracotta-deep); text-decoration:none; transition: color 
   .glow{ animation:none; }
   html{ scroll-behavior:auto; }
   .eyebrow, h1.greeting, .hero p.sub, .hero-actions{ opacity:1; animation:none; }
-  .fade-in{ opacity:1; transform:none; transition:none; }
+  .fade-in{ opacity:1 !important; transform:none !important; transition:none; }
 }
