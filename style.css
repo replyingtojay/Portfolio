@@ -106,7 +106,7 @@ nav{
 }
 .nav-links a:hover{ opacity:1; color:var(--terracotta); }
 
-/* ---------- THEME TOGGLE BUTTON (FIXED - MORE VISIBLE) ---------- */
+/* ---------- THEME TOGGLE BUTTON ---------- */
 .theme-toggle {
   background: var(--theme-btn-bg);
   border: 2px solid var(--terracotta);
@@ -151,7 +151,6 @@ nav{
   background: var(--terracotta);
   transition: background 0.3s ease;
 }
-/* Different dot colors per theme */
 [data-theme="dark"] .theme-toggle .theme-dot {
   background: #c27a5a;
 }
@@ -243,7 +242,7 @@ h1.greeting em{
   to { opacity:1; transform: translateY(0); }
 }
 
-/* scroll fade-in */
+/* ---------- SCROLL FADE-IN ---------- */
 .fade-in{
   opacity:0;
   transform: translateY(24px);
