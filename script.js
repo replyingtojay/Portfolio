@@ -25,22 +25,36 @@ themeToggle.addEventListener('click', () => {
   }
 });
 
-// ---------- FADE SCRIPT (FIXED) ----------
-// Force all fade-in elements to start hidden
-document.querySelectorAll('.fade-in').forEach(el => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(24px)';
-  el.style.transition = 'opacity 0.9s ease, transform 0.9s ease';
-});
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = '1';
-      entry.target.style.transform = 'translateY(0)';
-      observer.unobserve(entry.target);
-    }
+// ---------- FADE SCRIPT (WORKING) ----------
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Get all fade elements
+  const fadeElements = document.querySelectorAll('.fade-in');
+  
+  // Force each element to start hidden with proper transition
+  fadeElements.forEach(el => {
+    // Set initial state
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    el.style.willChange = 'opacity, transform';
   });
-}, { threshold: 0.15 });
-
-document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  
+  // Create observer
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Fade in
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { 
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  });
+  
+  // Observe all elements
+  fadeElements.forEach(el => observer.observe(el));
+});
