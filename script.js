@@ -2,14 +2,34 @@
 const themeToggle = document.getElementById('themeToggle');
 const themeLabel = document.getElementById('themeLabel');
 
-// Check for saved theme preference
+// Check for saved theme preference BEFORE showing content
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme === 'dark') {
   document.documentElement.setAttribute('data-theme', 'dark');
   themeLabel.textContent = 'Dark';
+} else if (savedTheme === 'nebula') {
+  document.documentElement.setAttribute('data-theme', 'nebula');
+  themeLabel.textContent = 'Nebula';
 } else {
   themeLabel.textContent = 'Light';
 }
+
+// Hide loading screen after 1.5s and show content
+setTimeout(() => {
+  const loadingScreen = document.getElementById('loadingScreen');
+  const mainContent = document.getElementById('mainContent');
+  
+  loadingScreen.classList.add('hidden');
+  mainContent.style.display = 'block';
+  
+  // Trigger fade-in for elements that are already visible
+  document.querySelectorAll('.fade-in').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      el.classList.add('visible');
+    }
+  });
+}, 1500);
 
 themeToggle.addEventListener('click', () => {
   const currentTheme = document.documentElement.getAttribute('data-theme');
@@ -25,36 +45,17 @@ themeToggle.addEventListener('click', () => {
   }
 });
 
-// ---------- FADE SCRIPT (WORKING) ----------
-// Wait for DOM to be ready
+// ---------- FADE SCRIPT ----------
 document.addEventListener('DOMContentLoaded', function() {
-  // Get all fade elements
-  const fadeElements = document.querySelectorAll('.fade-in');
-  
-  // Force each element to start hidden with proper transition
-  fadeElements.forEach(el => {
-    // Set initial state
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-    el.style.willChange = 'opacity, transform';
-  });
-  
-  // Create observer
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Fade in
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
+        entry.target.classList.add('visible');
         observer.unobserve(entry.target);
       }
     });
-  }, { 
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  });
-  
-  // Observe all elements
-  fadeElements.forEach(el => observer.observe(el));
+  }, { threshold: 0.15 });
+
+  // Only observe elements that aren't already visible
+  document.querySelectorAll('.fade-in:not(.visible)').forEach(el => observer.observe(el));
 });
