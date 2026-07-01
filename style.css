@@ -242,14 +242,15 @@ h1.greeting em{
   to { opacity:1; transform: translateY(0); }
 }
 
-/* ---------- SCROLL FADE-IN ---------- */
-.fade-in{
-  opacity:0;
-  transform: translateY(24px);
-  transition: opacity 0.9s ease, transform 0.9s ease;
+/* ---------- SCROLL FADE-IN (FIXED) ---------- */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
 }
-.fade-in.visible{
-  opacity:1;
+
+.fade-in.visible {
+  opacity: 1;
   transform: translateY(0);
 }
 
