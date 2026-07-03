@@ -11,7 +11,7 @@ window.addEventListener('load', () => {
     if (screen) screen.classList.add('hidden');
     if (main) {
       main.style.display = '';
-      requestAnimationFrame(() => requestAnimationFrame(initFade));
+      setTimeout(initFade, 100);
     }
   }, wait);
 });
@@ -39,10 +39,22 @@ function initFade() {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
+        // Small delay so the fade transition is visible
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    // If already fully above the fold, show immediately without animation
+    if (rect.bottom < window.innerHeight * 0.3) {
+      el.classList.add('visible');
+    } else {
+      observer.observe(el);
+    }
+  });
 }
