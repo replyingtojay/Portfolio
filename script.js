@@ -11,7 +11,7 @@ window.addEventListener('load', () => {
     if (screen) screen.classList.add('hidden');
     if (main) {
       main.style.display = '';
-      setTimeout(initFade, 100);
+      setTimeout(initFade, 50);
     }
   }, wait);
 });
@@ -36,25 +36,27 @@ if (themeToggle) {
 
 // ── Scroll fade-in ────────────────────────────────────────────
 function initFade() {
+  const els = document.querySelectorAll('.fade-in');
+
+  // Force each element to be invisible first, then let transitions run
+  els.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    // Force reflow so the browser registers the start state
+    void el.offsetHeight;
+  });
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Small delay so the fade transition is visible
-        setTimeout(() => {
-          entry.target.classList.add('visible');
-        }, 80);
-        observer.unobserve(entry.target);
+        const el = entry.target;
+        el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+        observer.unobserve(el);
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-  document.querySelectorAll('.fade-in').forEach(el => {
-    const rect = el.getBoundingClientRect();
-    // If already fully above the fold, show immediately without animation
-    if (rect.bottom < window.innerHeight * 0.3) {
-      el.classList.add('visible');
-    } else {
-      observer.observe(el);
-    }
-  });
+  els.forEach(el => observer.observe(el));
 }
