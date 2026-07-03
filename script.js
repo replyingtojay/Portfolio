@@ -11,8 +11,7 @@ window.addEventListener('load', () => {
     if (screen) screen.classList.add('hidden');
     if (main) {
       main.style.display = '';
-      // Start observing AFTER content is visible so positions are correct
-      initFade();
+      requestAnimationFrame(() => requestAnimationFrame(initFade));
     }
   }, wait);
 });
