@@ -15,6 +15,12 @@ root.setAttribute('data-theme', current);
 let activeIndex = THEMES.findIndex(t => t.id === current);
 if (activeIndex < 0) activeIndex = 0;
 
+/* ---------- loading screen ---------- */
+const loader = document.getElementById('loader');
+setTimeout(() => {
+  if (loader) loader.classList.add('hide');
+}, 2400);
+
 /* ---------- build carousel cards ---------- */
 const stage = document.getElementById('stage');
 const cards = THEMES.map((t, i) => {
