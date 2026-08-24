@@ -1,9 +1,9 @@
 const THEMES = [
-  { id: 'sundown',   label: 'Sundown' },
-  { id: 'arcade',    label: 'Arcade' },
-  { id: 'meadow',    label: 'Meadow' },
-  { id: 'bubblegum', label: 'Bubblegum' },
-  { id: 'mono',      label: 'Mono' },
+  { id: 'coffee',      label: 'Coffee' },
+  { id: 'everforest',  label: 'Everforest' },
+  { id: 'kanagawa',    label: 'Kanagawa' },
+  { id: 'tokyo-night', label: 'Tokyo Night' },
+  { id: 'osaka-jade',  label: 'Osaka Jade' },
 ];
 
 const root = document.documentElement;
