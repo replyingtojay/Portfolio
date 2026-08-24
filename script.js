@@ -74,10 +74,26 @@ function layout() {
       `rotateY(${offset * -22}deg) ` +
       `scale(${1 - abs * .1})`;
   });
-  label.textContent = THEMES[activeIndex].label;
+
+  if (label.textContent !== THEMES[activeIndex].label) {
+    label.textContent = THEMES[activeIndex].label;
+    label.classList.remove('swap');
+    void label.offsetWidth; // restart animation
+    label.classList.add('swap');
+  }
 }
 layout();
 window.addEventListener('resize', layout);
+
+function playCardEntrance() {
+  cards.forEach((card, i) => {
+    const abs = Math.abs(i - activeIndex);
+    card.classList.remove('card-enter');
+    void card.offsetWidth;
+    card.style.animationDelay = Math.min(abs, 4) * 0.05 + 's';
+    card.classList.add('card-enter');
+  });
+}
 
 /* ---------- open / close overlay ---------- */
 const picker = document.getElementById('picker');
@@ -93,6 +109,11 @@ function openPicker() {
   picker.classList.add('open');
   picker.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  playCardEntrance();
+
+  themeTab.classList.remove('spin');
+  void themeTab.offsetWidth;
+  themeTab.classList.add('spin');
 }
 function closePicker() {
   picker.classList.remove('open');
@@ -119,6 +140,10 @@ applyBtn.addEventListener('click', () => applyActiveTheme(cards[activeIndex]));
 function applyActiveTheme(fromEl) {
   const id = THEMES[activeIndex].id;
   if (id === current) { closePicker(); return; }
+
+  applyBtn.classList.remove('pulse');
+  void applyBtn.offsetWidth;
+  applyBtn.classList.add('pulse');
 
   const rect = fromEl.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
