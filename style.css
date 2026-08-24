@@ -296,14 +296,14 @@ section { padding: 100px 0; }
 
 /* ---------- Connect ---------- */
 .connect-lede { max-width: 50ch; color: var(--ink-dim); margin-bottom: 40px; font-size: 1rem; }
-.connect-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.connect-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
 @media (max-width: 860px) { .connect-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px) { .connect-grid { grid-template-columns: 1fr; } }
 
 .connect-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 24px; text-decoration:none; color: var(--ink);
-  display:flex; flex-direction:column; gap: 10px;
+  padding: 28px; text-decoration:none; color: var(--ink);
+  display:flex; flex-direction:column; gap: 12px;
   transition: transform .35s var(--ease), border-color .35s, background .35s;
 }
 .connect-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
