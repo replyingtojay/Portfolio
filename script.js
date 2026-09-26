@@ -1,180 +1,62 @@
-const THEMES = [
-  { id: 'coffee',      label: 'Coffee' },
-  { id: 'everforest',  label: 'Everforest' },
-  { id: 'kanagawa',    label: 'Kanagawa' },
-  { id: 'tokyo-night', label: 'Tokyo Night' },
-  { id: 'osaka-jade',  label: 'Osaka Jade' },
-];
+// ── Loading screen ────────────────────────────────────────────
+const MIN_LOAD = 1800;
+const loadStart = Date.now();
 
-const root = document.documentElement;
-const stored = localStorage.getItem('heyojayy-theme');
-let current = stored || root.getAttribute('data-theme') || THEMES[0].id;
-if (!THEMES.some(t => t.id === current)) current = THEMES[0].id; // guard against stale/old theme ids in localStorage
-root.setAttribute('data-theme', current);
-
-let activeIndex = THEMES.findIndex(t => t.id === current);
-if (activeIndex < 0) activeIndex = 0;
-
-/* ---------- loading screen ---------- */
-const loader = document.getElementById('loader');
-setTimeout(() => {
-  if (loader) loader.classList.add('hide');
-}, 2400);
-
-/* ---------- build carousel cards ---------- */
-const stage = document.getElementById('stage');
-const cards = THEMES.map((t, i) => {
-  const card = document.createElement('div');
-  card.className = 'theme-card';
-  card.dataset.theme = t.id;
-  card.dataset.index = i;
-  card.setAttribute('data-theme', t.id);
-  card.innerHTML = `
-    <div class="tc-wallpaper"></div>
-    <div class="tc-dot"></div>
-    <div class="tc-window win1">
-      <div class="tc-line accent"></div>
-      <div class="tc-line"></div>
-      <div class="tc-line"></div>
-      <div class="tc-line"></div>
-    </div>
-    <div class="tc-window win2">
-      <div class="tc-line accent"></div>
-      <div class="tc-line"></div>
-    </div>
-    <div class="tc-topbar"><span></span><span></span><span></span></div>
-  `;
-  card.addEventListener('click', () => {
-    if (Number(card.dataset.index) === activeIndex) {
-      applyActiveTheme(card);
-    } else {
-      activeIndex = Number(card.dataset.index);
-      layout();
+window.addEventListener('load', () => {
+  const elapsed = Date.now() - loadStart;
+  const wait = Math.max(0, MIN_LOAD - elapsed);
+  setTimeout(() => {
+    const screen = document.getElementById('loadingScreen');
+    const main = document.getElementById('mainContent');
+    if (screen) screen.classList.add('hidden');
+    if (main) {
+      main.style.display = '';
+      setTimeout(initFade, 50);
     }
-  });
-  stage.appendChild(card);
-  return card;
+  }, wait);
 });
 
-const label = document.getElementById('pickerLabel');
+// ── Theme ─────────────────────────────────────────────────────
+const themeToggle = document.getElementById('themeToggle');
+const themeLabel  = document.getElementById('themeLabel');
 
-function layout() {
-  cards.forEach((card, i) => {
-    const offset = i - activeIndex;
-    const abs = Math.abs(offset);
-    const isMobile = window.innerWidth <= 640;
-    const spacing = isMobile ? 130 : 210;
-
-    if (abs > 3) {
-      card.style.opacity = 0;
-      card.style.pointerEvents = 'none';
-      return;
-    }
-    card.style.pointerEvents = 'auto';
-    card.classList.toggle('active', offset === 0);
-    card.style.zIndex = 10 - abs;
-    card.style.opacity = offset === 0 ? 1 : Math.max(.25, .75 - abs * .2);
-    card.style.filter = offset === 0 ? 'none' : `brightness(${1 - abs * .12}) blur(${abs}px)`;
-    card.style.transform =
-      `translateX(${offset * spacing}px) ` +
-      `translateZ(${-abs * 120}px) ` +
-      `rotateY(${offset * -22}deg) ` +
-      `scale(${1 - abs * .1})`;
-  });
-
-  if (label.textContent !== THEMES[activeIndex].label) {
-    label.textContent = THEMES[activeIndex].label;
-    label.classList.remove('swap');
-    void label.offsetWidth; // restart animation
-    label.classList.add('swap');
-  }
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Dark' : 'Light';
+  localStorage.setItem('theme', t);
 }
-layout();
-window.addEventListener('resize', layout);
+applyTheme(localStorage.getItem('theme') || 'light');
 
-function playCardEntrance() {
-  cards.forEach((card, i) => {
-    const abs = Math.abs(i - activeIndex);
-    card.classList.remove('card-enter');
-    void card.offsetWidth;
-    card.style.animationDelay = Math.min(abs, 4) * 0.05 + 's';
-    card.classList.add('card-enter');
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
   });
 }
 
-/* ---------- open / close overlay ---------- */
-const picker = document.getElementById('picker');
-const themeTab = document.getElementById('themeTab');
-const backdrop = document.getElementById('pickerBackdrop');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-const applyBtn = document.getElementById('applyBtn');
+// ── Scroll fade-in ────────────────────────────────────────────
+function initFade() {
+  const els = document.querySelectorAll('.fade-in');
 
-function openPicker() {
-  activeIndex = THEMES.findIndex(t => t.id === current);
-  layout();
-  picker.classList.add('open');
-  picker.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  playCardEntrance();
+  // Force each element to be invisible first, then let transitions run
+  els.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    // Force reflow so the browser registers the start state
+    void el.offsetHeight;
+  });
 
-  themeTab.classList.remove('spin');
-  void themeTab.offsetWidth;
-  themeTab.classList.add('spin');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  els.forEach(el => observer.observe(el));
 }
-function closePicker() {
-  picker.classList.remove('open');
-  picker.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-}
-
-themeTab.addEventListener('click', openPicker);
-backdrop.addEventListener('click', closePicker);
-prevBtn.addEventListener('click', () => { activeIndex = (activeIndex - 1 + THEMES.length) % THEMES.length; layout(); });
-nextBtn.addEventListener('click', () => { activeIndex = (activeIndex + 1) % THEMES.length; layout(); });
-
-document.addEventListener('keydown', (e) => {
-  if (!picker.classList.contains('open')) return;
-  if (e.key === 'Escape') closePicker();
-  if (e.key === 'ArrowLeft') { activeIndex = (activeIndex - 1 + THEMES.length) % THEMES.length; layout(); }
-  if (e.key === 'ArrowRight') { activeIndex = (activeIndex + 1) % THEMES.length; layout(); }
-  if (e.key === 'Enter') applyActiveTheme(cards[activeIndex]);
-});
-
-applyBtn.addEventListener('click', () => applyActiveTheme(cards[activeIndex]));
-
-/* ---------- apply theme with circular wipe ---------- */
-function applyActiveTheme(fromEl) {
-  const id = THEMES[activeIndex].id;
-  if (id === current) { closePicker(); return; }
-
-  applyBtn.classList.remove('pulse');
-  void applyBtn.offsetWidth;
-  applyBtn.classList.add('pulse');
-
-  const rect = fromEl.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  root.style.setProperty('--x', x + 'px');
-  root.style.setProperty('--y', y + 'px');
-
-  const apply = () => {
-    root.setAttribute('data-theme', id);
-    current = id;
-    localStorage.setItem('heyojayy-theme', id);
-  };
-
-  closePicker();
-
-  if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.startViewTransition(apply);
-  } else {
-    apply();
-  }
-}
-
-/* ---------- scroll reveal — re-fades every time it re-enters view ---------- */
-const io = new IntersectionObserver((entries) => {
-  entries.forEach(e => e.target.classList.toggle('in', e.isIntersecting));
-}, { threshold: .15 });
-document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
