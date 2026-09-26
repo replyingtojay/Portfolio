@@ -1,192 +1,168 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="coffee">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Heyojayy — Jay</title>
+<title>heyojayy | Portfolio</title>
+<link rel="icon" type="image/png" href="logo.png">
+
+<meta property="og:title" content="heyojayy | Portfolio">
+<meta property="og:description" content="A guy who likes to play and have fun. Take a look around.">
+<meta property="og:image" content="https://heyojayy.pages.dev/logo.png">
+<meta property="og:url" content="https://heyojayy.pages.dev/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#B0532A">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="heyojayy | Portfolio">
+<meta name="twitter:description" content="A guy who likes to play and have fun. Take a look around.">
+<meta name="twitter:image" content="https://heyojayy.pages.dev/logo.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="loader" id="loader">
-  <div class="loader-word">heyo<span>jayy</span></div>
-  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+<!-- LOADING SCREEN -->
+<div id="loadingScreen">
+  <div class="loader">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+  <p class="loader-text">heyojayy</p>
 </div>
 
-<div class="bg-fx" aria-hidden="true">
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
-  <div class="blob b3"></div>
-  <div class="grain"></div>
-</div>
+<div class="wrap" id="mainContent" style="display:none;">
 
-<nav class="nav">
-  <div class="wrap nav-inner">
-    <div class="wordmark">heyo<span>jayy</span></div>
-  </div>
-</nav>
+  <nav>
+    <div class="nav-mark">heyojayy ✶</div>
 
-<!-- edge tab that opens the theme picker -->
-<button class="theme-tab" id="themeTab" aria-label="Open theme picker">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.062 0-.874.726-1.625 1.625-1.625H16c3.312 0 6-2.688 6-6 0-4.937-4.478-8.5-10-8.5z"></path></svg>
-  <span>Themes</span>
-</button>
-
-<header class="hero wrap">
-  <div class="eyebrow reveal d1">Johor Bahru, Malaysia</div>
-  <h1 class="reveal d2">Hi, I'm Jay —<br>I live to <em>play</em> and possibility.</h1>
-  <p class="lede reveal d3">
-    I believe in <strong>showing up fully</strong> and savoring every day like it's the only one I've got.
-    Curious, energetic, and always up for the next adventure.
-  </p>
-  <div class="reveal d4">
-    <p class="bio">
-      I try to live by a simple idea: enjoy today like it's the only one you get. Whether that means chasing
-      a new hobby, meeting new people, or just making the most of an ordinary afternoon, I lead with curiosity
-      and a sense of fun.
-    </p>
-    <p class="bio">
-      I'm easygoing and always open to good conversation, new experiences, and whatever adventure comes next.
-      Life's too short to take too seriously — so I don't.
-    </p>
-  </div>
-  <div class="hero-meta reveal d4">
-    <div>Based in <span>Johor Bahru, MY</span></div>
-    <div>Focus <span>Minecraft communities & tooling</span></div>
-    <div>Status <span>always building something</span></div>
-  </div>
-  <div class="hero-cta reveal d4">
-    <a href="#works" class="btn btn-solid">See my work</a>
-    <a href="#connect" class="btn btn-ghost">Find me here</a>
-  </div>
-</header>
-
-<section class="wrap fade-up" id="about-strip">
-  <div class="strip">
-    <div class="strip-item">
-      <div class="strip-label">Into lately</div>
-      <div class="strip-value">Minecraft · Cobblemon · pixel art</div>
-    </div>
-    <div class="strip-item">
-      <div class="strip-label">What I do</div>
-      <div class="strip-value">Server ops, bots, and browser tools for my communities</div>
-    </div>
-    <div class="strip-item">
-      <div class="strip-label">Mindset</div>
-      <div class="strip-value">Curious first, serious never</div>
-    </div>
-  </div>
-</section>
-
-<section class="wrap" id="works">
-  <div class="section-head fade-up">
-    <h2>Things I've built</h2>
-    <div class="count">02 projects</div>
-  </div>
-  <div class="works-grid">
-
-    <article class="card fade-up">
-      <div class="card-top">
-        <div class="card-title">Fallen Halo Network</div>
-        <div class="card-role">Founder</div>
-      </div>
-      <p class="card-desc">A Minecraft network I own and run end to end — from server administration and plugin management to the community itself.</p>
-      <div class="card-tags"><span class="tag">Minecraft</span><span class="tag">Server Ops</span><span class="tag">Community</span></div>
-    </article>
-
-    <article class="card fade-up">
-      <div class="card-top">
-        <div class="card-title">Starveil Network</div>
-        <div class="card-role">Founder</div>
-      </div>
-      <p class="card-desc">Another Minecraft network I built and manage, run with the same hands-on approach as Fallen Halo.</p>
-      <div class="card-tags"><span class="tag">Minecraft</span><span class="tag">Server Ops</span></div>
-    </article>
-
-  </div>
-</section>
-
-<section class="wrap" id="connect">
-  <div class="section-head fade-up">
-    <h2>Find me here</h2>
-    <div class="count">say hi</div>
-  </div>
-  <p class="connect-lede fade-up">Always up for a chat, a new server idea, or just talking about whatever adventure's next.</p>
-
-  <div class="connect-grid">
-
-    <!-- 👉 replace href with your Discord invite or profile link -->
-    <a class="connect-card fade-up" href="#" target="_blank" rel="noopener">
-      <span class="connect-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369A19.79 19.79 0 0 0 16.558 3c-.2.36-.427.84-.585 1.22a18.27 18.27 0 0 0-5.946 0A12.6 12.6 0 0 0 9.442 3a19.74 19.74 0 0 0-3.76 1.37C2.34 8.99 1.5 13.49 1.92 17.93a19.9 19.9 0 0 0 6.06 3.06c.49-.66.92-1.36 1.29-2.1-.71-.27-1.39-.6-2.03-1 .17-.12.34-.25.5-.38 3.93 1.8 8.18 1.8 12.06 0 .16.13.33.26.5.38-.64.4-1.32.73-2.03 1 .37.74.8 1.44 1.29 2.1a19.86 19.86 0 0 0 6.06-3.06c.5-5.15-.86-9.6-3.6-13.56ZM8.68 15.16c-1.18 0-2.15-1.09-2.15-2.43 0-1.34.95-2.43 2.15-2.43s2.17 1.1 2.15 2.43c0 1.34-.96 2.43-2.15 2.43Zm6.64 0c-1.18 0-2.15-1.09-2.15-2.43 0-1.34.95-2.43 2.15-2.43s2.17 1.1 2.15 2.43c0 1.34-.95 2.43-2.15 2.43Z"/></svg>
-      </span>
-      <span class="connect-name">Discord</span>
-      <span class="connect-sub">come say hi</span>
-    </a>
-
-    <!-- 👉 replace href with your Instagram profile link -->
-    <a class="connect-card fade-up" href="https://instagram.com/heyojayy/" target="_blank" rel="noopener">
-      <span class="connect-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>
-      </span>
-      <span class="connect-name">Instagram</span>
-      <span class="connect-sub">the day to day</span>
-    </a>
-
-    <!-- 👉 replace href with your GitHub profile link -->
-    <a class="connect-card fade-up" href="#" target="_blank" rel="noopener">
-      <span class="connect-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.35 4.7-4.58 4.94.36.32.68.94.68 1.9v2.82c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-      </span>
-      <span class="connect-name">GitHub</span>
-      <span class="connect-sub">the code behind it</span>
-    </a>
-
-    <!-- 👉 replace href with your website link -->
-    <a class="connect-card fade-up" href="https://heyojayy.pages.dev" target="_blank" rel="noopener">
-      <span class="connect-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      </span>
-      <span class="connect-name">Website</span>
-      <span class="connect-sub">heyojayy.pages.dev</span>
-    </a>
-
-  </div>
-</section>
-
-<footer class="wrap">
-  <div class="footer-row">
-    <p class="footer-line">"Life's too short to take too seriously."</p>
-    <div class="socials">
-      <a href="https://heyojayy.pages.dev" target="_blank" rel="noopener">Website</a>
-      <a href="#" target="_blank" rel="noopener">Discord</a>
-      <a href="#" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </div>
-</footer>
-
-<!-- theme picker overlay -->
-<div class="picker" id="picker" aria-hidden="true">
-  <div class="picker-backdrop" id="pickerBackdrop"></div>
-  <div class="picker-body">
-    <button class="picker-nav prev" id="prevBtn" aria-label="Previous theme">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
+      <svg class="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <span id="themeLabel">Light</span>
     </button>
+  </nav>
 
-    <div class="picker-stage" id="stage"></div>
+  <header class="hero">
+    <div class="glow"></div>
+    <div class="eyebrow">a guy who likes to enjoy</div>
+    <h1 class="greeting">Hi, I'm Jay —<br>I live for <em>play and possibility</em>.</h1>
+    <p class="sub">I believe in showing up fully and savoring every day like it's the only one I've got. Curious, energetic, and always up for the next adventure.</p>
+    <div class="hero-actions">
+      <a href="#work" class="btn btn-primary">See my work →</a>
+      <a href="#contact" class="btn btn-ghost">Say hello</a>
+    </div>
+  </header>
 
-    <button class="picker-nav next" id="nextBtn" aria-label="Next theme">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-    </button>
+  <section class="section fade-in" id="about">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <span class="section-title">About</span>
+    </div>
+    <div class="about-grid">
+      <div class="about">
+        <p>I try to live by a simple idea: <strong>enjoy today like it's the only one you get.</strong> Whether that means chasing a new hobby, meeting new people, or just making the most of an ordinary afternoon, I lead with curiosity and a sense of fun.</p>
+        <p>I'm easygoing and always open to good conversation, new experiences, and whatever adventure comes next. Life's too short to take too seriously — so I don't.</p>
+        <div class="facts">
+          <div class="fact"><div class="label">Goes by</div><div class="value">heyojayy</div></div>
+          <div class="fact"><div class="label">Vibe</div><div class="value">Playful & easygoing</div></div>
+          <div class="fact"><div class="label">Motto</div><div class="value">Live it up, every day</div></div>
+          <div class="fact"><div class="label">Reachable via</div><div class="value">Discord</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <div class="picker-label" id="pickerLabel"></div>
-    <button class="picker-apply" id="applyBtn">Use this theme</button>
-  </div>
+  <section class="section fade-in" id="work">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <span class="section-title">Selected work</span>
+    </div>
+    <div class="projects">
+
+      <a href="#" class="project-card">
+        <div class="project-top">
+          <span class="project-title">Starveil Network</span>
+          <span class="project-arrow">↗</span>
+        </div>
+        <p class="project-desc">Starveil Network is built for every playstyle, from grinders and builders to explorers and casual players. Co-founded since March 2026 to August 2026, our goal was to provide a fair and enjoyable experience for everyone.</p>
+        <div class="role-line"><span class="role-value">Co-Founder · Developer</span></div>
+        <div class="tags"><span class="tag">minecraft</span><span class="tag">server</span></div>
+      </a>
+
+      <a href="#" class="project-card">
+        <div class="project-top">
+          <span class="project-title">Blockasia Network</span>
+          <span class="project-arrow">↗</span>
+        </div>
+        <p class="project-desc">Blockasia Network is a Minecraft Network in Malaysia, offering a wide variety of unique gamemodes, exciting events, and a welcoming community. Whether you're looking to compete, build, explore, or simply hang out with friends, there's always something new to experience.</p>
+        <div class="role-line"><span class="role-value">Developer</span></div>
+        <div class="tags"><span class="tag">minecraft</span><span class="tag">network</span><span class="tag">survival</span></div>
+      </a>
+
+      <a href="#" class="project-card">
+        <div class="project-top">
+          <span class="project-title">Fallen Halo Network</span>
+          <span class="project-arrow">↗</span>
+        </div>
+        <p class="project-desc">Fallen Halo Network is a community-driven Minecraft server dedicated to delivering high-quality gameplay and lasting friendships. From unique features to seasonal events, we strive to create an experience that feels like home for every adventurer.</p>
+        <div class="role-line"><span class="role-value">Head Manager · Developer</span></div>
+        <div class="tags"><span class="tag">minecraft</span><span class="tag">survival</span><span class="tag">economy</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section fade-in" id="skills">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <span class="section-title">Hobbies</span>
+    </div>
+    <div class="skills-cloud">
+      <span class="skill-pill">Minecraft</span>
+      <span class="skill-pill">Chatting</span>
+      <span class="skill-pill">Games</span>
+      <span class="skill-pill">Developing</span>
+      <span class="skill-pill">Discovery</span>
+    </div>
+  </section>
+
+  <section class="section fade-in" id="contact">
+    <div class="contact-box">
+      <h2>Let's make something.</h2>
+      <p>I'm always happy to hear about new ideas, weird side projects, or just a good problem worth solving.</p>
+      <a href="https://discordapp.com/users/1243768320264769616" class="btn btn-primary">heyojayy on Discord</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-links">
+      <a href="https://github.com/heyojayy" target="_blank">GitHub</a>
+      <span class="footer-divider">·</span>
+      <a href="https://instagram.com/heyojayy" target="_blank">Instagram</a>
+      <span class="footer-divider">·</span>
+      <a href="https://discordapp.com/users/1243768320264769616" target="_blank">Discord</a>
+    </div>
+    <p class="footer-copy">made with dedication and care · <a href="#about">back to top ↑</a></p>
+  </footer>
+
 </div>
 
-<script src="script.js?v=4"></script>
+<script src="script.js"></script>
 </body>
 </html>
