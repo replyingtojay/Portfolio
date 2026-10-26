@@ -902,29 +902,62 @@ ol {
   opacity: 0.8;
 }
 
-.portrait--quote {
+.portrait--skin {
   display: flex;
   flex-direction: column;
-  min-height: clamp(340px, 36vw, 410px);
+  min-height: clamp(400px, 38vw, 460px);
+  padding-top: 14px;
 }
 
-.portrait-quote {
-  margin: auto 0;
-  padding: 48px 6px;
-  font-family: var(--font-display);
-  font-size: clamp(2.15rem, 3.7vw, 3rem);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+.skin-glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  z-index: 0;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 46%, transparent) 0%, transparent 68%);
+  filter: blur(24px);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.portrait-quote em {
-  color: var(--accent-strong);
-  font-style: italic;
-  font-weight: 400;
+.skin-floor {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  z-index: 0;
+  width: 58%;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.48) 0%, transparent 70%);
+  filter: blur(10px);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.portrait--quote figcaption {
+.skin-render {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: 100%;
+  height: clamp(320px, 30vw, 380px);
+  margin: 6px auto 0;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 22px rgba(0, 0, 0, 0.38));
+  animation: floaty 7.5s ease-in-out -1.5s infinite;
+}
+
+[data-theme="dark"] .skin-floor {
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.68) 0%, transparent 70%);
+}
+
+[data-theme="dark"] .skin-render {
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.58));
+}
+
+.portrait--skin figcaption {
   margin-top: auto;
 }
 
