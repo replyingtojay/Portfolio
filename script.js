@@ -2,6 +2,17 @@
   "use strict";
 
   const root = document.documentElement;
+  const resetScrollPosition = () => {
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    } catch (error) {
+      window.scrollTo(0, 0);
+    }
+  };
+
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  resetScrollPosition();
+
   const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = reduceMotionQuery.matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -31,8 +42,12 @@
       if (loaderFinished) return;
       loaderFinished = true;
       setLoaderProgress(1);
+      resetScrollPosition();
 
-      requestAnimationFrame(() => pageLoader.classList.add("is-done"));
+      requestAnimationFrame(() => {
+        resetScrollPosition();
+        pageLoader.classList.add("is-done");
+      });
     };
 
     const tickLoader = (now) => {
@@ -132,7 +147,7 @@
     if (themeToggle) {
       themeToggle.setAttribute(
         "aria-label",
-        isDark ? "Switch to light theme" : "Switch to dark theme"
+        isDark ? "Switch to light theme — current theme: Dark" : "Switch to dark theme — current theme: Light"
       );
     }
   };
@@ -592,4 +607,10 @@
   /* ---------- Footer year ---------- */
   const year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ---------- Restore position ---------- */
+  window.addEventListener("load", resetScrollPosition, { once: true });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) resetScrollPosition();
+  });
 })();

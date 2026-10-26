@@ -6,20 +6,20 @@
   <title>heyojayy — Portfolio</title>
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <meta name="description" content="Jay (heyojayy) is a Minecraft developer and community builder who lives for play and possibility. Take a look around.">
+  <meta name="description" content="Jay (heyojayy) is a Minecraft developer, community builder, and owner of Rift Development. Explore his work, hobbies, and ways to say hello.">
   <meta name="theme-color" content="#F5F0E6" id="themeColor">
   <link rel="canonical" href="https://heyojayy.pages.dev/">
 
-  <meta property="og:title" content="heyojayy — Portfolio">
-  <meta property="og:description" content="Jay (heyojayy) is a Minecraft developer and community builder who lives for play and possibility.">
-  <meta property="og:image" content="https://heyojayy.pages.dev/logo.png">
+  <meta property="og:site_name" content="heyojayy">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="heyojayy — Minecraft developer &amp; community builder">
+  <meta property="og:description" content="Owner of Rift Development. Minecraft developer, community builder, and all-around curious person. Explore my work, hobbies, and ways to say hello.">
   <meta property="og:url" content="https://heyojayy.pages.dev/">
   <meta property="og:type" content="website">
 
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="heyojayy — Portfolio">
-  <meta name="twitter:description" content="Jay (heyojayy) is a Minecraft developer and community builder who lives for play and possibility.">
-  <meta name="twitter:image" content="https://heyojayy.pages.dev/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="heyojayy — Minecraft developer &amp; community builder">
+  <meta name="twitter:description" content="Owner of Rift Development. Minecraft developer, community builder, and all-around curious person. Explore my work, hobbies, and ways to say hello.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +27,8 @@
 
   <script>
     (function () {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
       var root = document.documentElement;
       var theme = 'light';
 
@@ -88,6 +90,7 @@
       var count = loader.querySelector("[data-loader-count]");
       if (bar) bar.style.transform = "scaleX(1)";
       if (count) count.textContent = "100";
+      window.scrollTo(0, 0);
       loader.classList.add("is-done");
     }, 6000);
   </script>
@@ -100,9 +103,6 @@
     <header class="site-header" id="siteHeader">
       <div class="container header-inner">
         <a class="brand" href="#top" aria-label="heyojayy — back to top">
-          <span class="brand-mark">
-            <img src="logo-mark.png" width="20" height="28" alt="">
-          </span>
           <span class="brand-word">heyojayy</span>
         </a>
 
@@ -114,7 +114,7 @@
         </nav>
 
         <div class="header-actions">
-          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme — current theme: Light">
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4.2"/>
               <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
@@ -173,8 +173,8 @@
             <div class="hero-aura" aria-hidden="true"></div>
 
             <div class="hero-tilt" id="heroTilt">
-              <figure class="portrait">
-                <img src="logo-mark.png" alt="Pixel-art avatar of Jay" width="285" height="402">
+              <figure class="portrait portrait--quote">
+                <p class="portrait-quote">Live it up,<br><em>every day</em>.</p>
                 <figcaption>
                   <span class="portrait-name">heyojayy</span>
                   <span class="portrait-role">Minecraft developer<br>&amp; community builder</span>
@@ -418,9 +418,6 @@
       <div class="container footer-inner" data-reveal>
         <div class="footer-brand-group">
           <a class="footer-brand" href="#top" aria-label="heyojayy — back to top">
-            <span class="brand-mark">
-              <img src="logo-mark.png" width="16" height="22" alt="">
-            </span>
             <span>heyojayy</span>
           </a>
           <p class="footer-copy">© <span id="year">2026</span> heyojayy. Made with care.</p>
