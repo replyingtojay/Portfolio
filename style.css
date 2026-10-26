@@ -25,13 +25,13 @@
   --aura: rgba(226, 168, 122, 0.45);
   --portrait-bg: linear-gradient(155deg, #f8e7d5 0%, #f1d5bd 52%, #eac7a9 100%);
 
-  --panel: #7d3f25;
-  --panel-ink: #fff7ec;
-  --panel-muted: rgba(255, 247, 236, 0.76);
-  --panel-line: rgba(255, 247, 236, 0.26);
-  --panel-accent: #ffd2b2;
-  --panel-glow: rgba(255, 214, 178, 0.3);
-  --panel-shadow: 0 36px 80px -46px rgba(88, 42, 22, 0.55);
+  --panel: #fffdf8;
+  --panel-ink: #201a15;
+  --panel-muted: #6f6153;
+  --panel-line: rgba(32, 26, 21, 0.13);
+  --panel-accent: #98401f;
+  --panel-glow: rgba(230, 181, 143, 0.34);
+  --panel-shadow: 0 36px 80px -46px rgba(88, 42, 22, 0.3);
 
   --shadow: 0 30px 70px -46px rgba(58, 38, 24, 0.5);
 
@@ -1584,11 +1584,12 @@ ol {
 
 .btn-light {
   background: var(--panel-ink);
-  color: #241b14;
+  color: var(--panel);
 }
 
 .btn-light:hover {
-  background: #ffffff;
+  background: var(--panel-accent);
+  color: var(--panel);
   --lift: -3px;
 }
 
@@ -1598,8 +1599,8 @@ ol {
 }
 
 .btn-outline-light:hover {
-  border-color: rgba(247, 239, 228, 0.4);
-  background: rgba(247, 239, 228, 0.08);
+  border-color: color-mix(in srgb, var(--panel-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--panel-ink) 6%, transparent);
   --lift: -3px;
 }
 
