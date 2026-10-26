@@ -1,62 +1,182 @@
-// ── Loading screen ────────────────────────────────────────────
-const MIN_LOAD = 1800;
-const loadStart = Date.now();
+(() => {
+  "use strict";
 
-window.addEventListener('load', () => {
-  const elapsed = Date.now() - loadStart;
-  const wait = Math.max(0, MIN_LOAD - elapsed);
-  setTimeout(() => {
-    const screen = document.getElementById('loadingScreen');
-    const main = document.getElementById('mainContent');
-    if (screen) screen.classList.add('hidden');
-    if (main) {
-      main.style.display = '';
-      setTimeout(initFade, 50);
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeLabel = document.getElementById("themeLabel");
+  const themeColor = document.getElementById("themeColor");
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const THEME_COLORS = {
+    light: "#F5F0E6",
+    dark: "#131110",
+  };
+
+  const getStoredTheme = () => {
+    try {
+      const stored = localStorage.getItem("theme");
+      return stored === "light" || stored === "dark" ? stored : null;
+    } catch (error) {
+      return null;
     }
-  }, wait);
-});
+  };
 
-// ── Theme ─────────────────────────────────────────────────────
-const themeToggle = document.getElementById('themeToggle');
-const themeLabel  = document.getElementById('themeLabel');
+  const storeTheme = (theme) => {
+    try {
+      localStorage.setItem("theme", theme);
+    } catch (error) {
+      /* Storage can be unavailable in private modes. */
+    }
+  };
 
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Dark' : 'Light';
-  localStorage.setItem('theme', t);
-}
-applyTheme(localStorage.getItem('theme') || 'light');
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
 
-if (themeToggle) {
-  themeToggle.addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    applyTheme(cur === 'dark' ? 'light' : 'dark');
+    root.setAttribute("data-theme", theme);
+
+    if (themeLabel) themeLabel.textContent = isDark ? "Dark" : "Light";
+    if (themeColor) themeColor.setAttribute("content", THEME_COLORS[theme]);
+
+    if (themeToggle) {
+      themeToggle.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light theme" : "Switch to dark theme"
+      );
+    }
+  };
+
+  // Keep the visible controls in sync with the theme set inline in <head>.
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  themeToggle?.addEventListener("click", () => {
+    const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    storeTheme(nextTheme);
   });
-}
 
-// ── Scroll fade-in ────────────────────────────────────────────
-function initFade() {
-  const els = document.querySelectorAll('.fade-in');
-
-  // Force each element to be invisible first, then let transitions run
-  els.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(24px)';
-    // Force reflow so the browser registers the start state
-    void el.offsetHeight;
+  systemTheme.addEventListener?.("change", (event) => {
+    if (!getStoredTheme()) applyTheme(event.matches ? "dark" : "light");
   });
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
-        el.style.opacity = '1';
-        el.style.transform = 'translateY(0)';
-        observer.unobserve(el);
+  // Subtle header treatment once the page starts moving.
+  const header = document.getElementById("siteHeader");
+  const updateHeader = () => {
+    header?.classList.toggle("is-scrolled", window.scrollY > 6);
+  };
+
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
+
+  // Mobile navigation.
+  const menuToggle = document.getElementById("menuToggle");
+  const mobileNav = document.getElementById("mobileNav");
+
+  const closeMenu = () => {
+    if (!menuToggle || !mobileNav) return;
+
+    menuToggle.classList.remove("is-open");
+    mobileNav.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open menu");
+  };
+
+  const openMenu = () => {
+    if (!menuToggle || !mobileNav) return;
+
+    menuToggle.classList.add("is-open");
+    mobileNav.classList.add("is-open");
+    menuToggle.setAttribute("aria-expanded", "true");
+    menuToggle.setAttribute("aria-label", "Close menu");
+  };
+
+  const toggleMenu = () => {
+    if (mobileNav?.classList.contains("is-open")) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  };
+
+  menuToggle?.addEventListener("click", toggleMenu);
+
+  mobileNav?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!mobileNav?.classList.contains("is-open")) return;
+    if (mobileNav.contains(event.target) || menuToggle?.contains(event.target)) return;
+    closeMenu();
+  });
+
+  const desktopQuery = window.matchMedia("(min-width: 921px)");
+  desktopQuery.addEventListener?.("change", (event) => {
+    if (event.matches) closeMenu();
+  });
+
+  // Reveal content as it enters the viewport.
+  const revealElements = document.querySelectorAll("[data-reveal]");
+
+  if ("IntersectionObserver" in window && revealElements.length) {
+    root.classList.add("reveal-ready");
+
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -48px 0px",
       }
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    );
 
-  els.forEach(el => observer.observe(el));
-}
+    revealElements.forEach((element) => revealObserver.observe(element));
+  } else {
+    revealElements.forEach((element) => element.classList.add("is-visible"));
+  }
+
+  // Highlight the section currently in view.
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const mobileSectionLinks = Array.from(
+    document.querySelectorAll(".mobile-nav a[href^='#']:not(.mobile-nav-cta)")
+  );
+  const sectionLinks = [...navLinks, ...mobileSectionLinks];
+  const navSections = navLinks
+    .map((link) => document.querySelector(link.getAttribute("href")))
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && navSections.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          sectionLinks.forEach((link) => {
+            link.classList.toggle(
+              "is-active",
+              link.getAttribute("href") === `#${entry.target.id}`
+            );
+          });
+        });
+      },
+      {
+        rootMargin: "-40% 0px -50% 0px",
+        threshold: 0,
+      }
+    );
+
+    navSections.forEach((section) => navObserver.observe(section));
+  }
+
+  // Current year in the footer.
+  const year = document.getElementById("year");
+  if (year) year.textContent = String(new Date().getFullYear());
+})();
