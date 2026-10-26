@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
 
   <meta name="description" content="Jay (heyojayy) is a Minecraft developer, community builder, and owner of Rift Development. Explore his work, hobbies, and ways to say hello.">
-  <meta name="theme-color" content="#F5F0E6" id="themeColor">
+  <meta name="theme-color" content="#151514" id="themeColor">
   <link rel="canonical" href="https://heyojayy.pages.dev/">
 
   <meta property="og:site_name" content="heyojayy">
@@ -30,21 +30,19 @@
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
       var root = document.documentElement;
-      var theme = 'light';
+      var theme = 'dark';
 
       try {
-        var stored = localStorage.getItem('theme');
+        var stored = localStorage.getItem('theme-v2');
         if (stored === 'dark' || stored === 'light') {
           theme = stored;
-        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          theme = 'dark';
         }
       } catch (error) {}
 
       root.setAttribute('data-theme', theme);
 
       var meta = document.getElementById('themeColor');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#131110' : '#F5F0E6');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#151514' : '#F6F5F1');
     })();
   </script>
 
@@ -114,7 +112,7 @@
         </nav>
 
         <div class="header-actions">
-          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme — current theme: Light">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme — current theme: Dark">
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4.2"/>
               <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
@@ -122,7 +120,7 @@
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>
             </svg>
-            <span class="theme-label" id="themeLabel">Light</span>
+            <span class="theme-label" id="themeLabel">Dark</span>
           </button>
 
           <a class="btn btn-primary btn-sm header-cta" href="#contact">

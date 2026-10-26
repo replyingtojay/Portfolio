@@ -112,16 +112,15 @@
   const themeToggle = document.getElementById("themeToggle");
   const themeLabel = document.getElementById("themeLabel");
   const themeColor = document.getElementById("themeColor");
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
   const THEME_COLORS = {
-    light: "#F5F0E6",
-    dark: "#131110",
+    light: "#F6F5F1",
+    dark: "#151514",
   };
 
   const getStoredTheme = () => {
     try {
-      const stored = localStorage.getItem("theme");
+      const stored = localStorage.getItem("theme-v2");
       return stored === "light" || stored === "dark" ? stored : null;
     } catch (error) {
       return null;
@@ -130,7 +129,7 @@
 
   const storeTheme = (theme) => {
     try {
-      localStorage.setItem("theme", theme);
+      localStorage.setItem("theme-v2", theme);
     } catch (error) {
       /* Storage can be unavailable in private modes. */
     }
@@ -159,10 +158,6 @@
     const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     applyTheme(nextTheme);
     storeTheme(nextTheme);
-  });
-
-  systemTheme.addEventListener?.("change", (event) => {
-    if (!getStoredTheme()) applyTheme(event.matches ? "dark" : "light");
   });
 
   /* ---------- Split text into words ---------- */
