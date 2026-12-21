@@ -1,611 +1,572 @@
-(() => {
+/* ============================================================
+   heyojayy — portfolio
+   Nav state, scroll reveal, particle wave and particle tree
+   ============================================================ */
+(function () {
   "use strict";
 
-  const root = document.documentElement;
-  const resetScrollPosition = () => {
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    } catch (error) {
-      window.scrollTo(0, 0);
-    }
-  };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  resetScrollPosition();
+  /* ---------- Nav on scroll ---------- */
+  var nav = document.getElementById("nav");
 
-  const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const prefersReducedMotion = reduceMotionQuery.matches;
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-
-  /* ---------- Loading screen ---------- */
-  const pageLoader = document.getElementById("pageLoader");
-
-  if (pageLoader && !pageLoader.classList.contains("is-done")) {
-    const loaderStarted = performance.now();
-    const minLoaderTime = prefersReducedMotion ? 0 : 1200;
-    const loaderProgress = pageLoader.querySelector("[data-loader-progress]");
-    const loaderCount = pageLoader.querySelector("[data-loader-count]");
-    let loaderFinished = false;
-    let pageLoaded = document.readyState === "complete";
-    let fontsReady = false;
-
-    const setLoaderProgress = (value) => {
-      const progress = clamp(value, 0, 1);
-      const percent = Math.round(progress * 100);
-
-      if (loaderProgress) loaderProgress.style.transform = `scaleX(${progress})`;
-      if (loaderCount) loaderCount.textContent = String(percent).padStart(3, "0");
-    };
-
-    const finishLoader = () => {
-      if (loaderFinished) return;
-      loaderFinished = true;
-      setLoaderProgress(1);
-      resetScrollPosition();
-
-      requestAnimationFrame(() => {
-        resetScrollPosition();
-        pageLoader.classList.add("is-done");
-      });
-    };
-
-    const tickLoader = (now) => {
-      if (loaderFinished || pageLoader.classList.contains("is-done")) return;
-
-      const elapsed = now - loaderStarted;
-      const timeProgress = minLoaderTime > 0 ? clamp(elapsed / minLoaderTime, 0, 1) : 1;
-      const ready = pageLoaded && fontsReady;
-
-      setLoaderProgress(ready ? timeProgress : Math.min(timeProgress, 0.9));
-
-      if (ready && timeProgress >= 1) {
-        finishLoader();
-        return;
-      }
-
-      requestAnimationFrame(tickLoader);
-    };
-
-    if (!pageLoaded) {
-      window.addEventListener(
-        "load",
-        () => {
-          pageLoaded = true;
-        },
-        { once: true }
-      );
-    }
-
-    const fontsReadyPromise = document.fonts?.ready || Promise.resolve();
-    fontsReadyPromise.then(
-      () => {
-        fontsReady = true;
-      },
-      () => {
-        fontsReady = true;
-      }
-    );
-
-    requestAnimationFrame(tickLoader);
-
-    // Fallback: never leave the site behind the loader. The loader stays in the
-    // document, hidden, so a reload or bfcache restore cannot flash it back in.
-    window.setTimeout(finishLoader, 6000);
+  function onScroll() {
+    if (!nav) return;
+    nav.classList.toggle("is-stuck", window.scrollY > 24);
   }
 
-  /* ---------- Scroll direction ---------- */
-  let scrollDirection = "none";
-  let lastScrollY = window.scrollY;
-
-  window.addEventListener(
-    "scroll",
-    () => {
-      const y = window.scrollY;
-      if (y > lastScrollY + 1) scrollDirection = "down";
-      else if (y < lastScrollY - 1) scrollDirection = "up";
-      lastScrollY = y;
-    },
-    { passive: true }
-  );
-
-  const themeToggle = document.getElementById("themeToggle");
-  const themeLabel = document.getElementById("themeLabel");
-  const themeColor = document.getElementById("themeColor");
-
-  const THEME_COLORS = {
-    light: "#F6F5F1",
-    dark: "#151514",
-  };
-
-  const getStoredTheme = () => {
-    try {
-      const stored = localStorage.getItem("theme-v2");
-      return stored === "light" || stored === "dark" ? stored : null;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const storeTheme = (theme) => {
-    try {
-      localStorage.setItem("theme-v2", theme);
-    } catch (error) {
-      /* Storage can be unavailable in private modes. */
-    }
-  };
-
-  const applyTheme = (theme) => {
-    const isDark = theme === "dark";
-
-    root.setAttribute("data-theme", theme);
-
-    if (themeLabel) themeLabel.textContent = isDark ? "Dark" : "Light";
-    if (themeColor) themeColor.setAttribute("content", THEME_COLORS[theme]);
-
-    if (themeToggle) {
-      themeToggle.setAttribute(
-        "aria-label",
-        isDark ? "Switch to light theme — current theme: Dark" : "Switch to dark theme — current theme: Light"
-      );
-    }
-  };
-
-  // Keep the visible controls in sync with the theme set inline in <head>.
-  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
-
-  themeToggle?.addEventListener("click", () => {
-    const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(nextTheme);
-    storeTheme(nextTheme);
-  });
-
-  /* ---------- Split text into words ---------- */
-  const walkWords = (element, makeWord) => {
-    let index = 0;
-
-    const walk = (node) => {
-      Array.from(node.childNodes).forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const parts = child.textContent.split(/(\s+)/);
-          const fragment = document.createDocumentFragment();
-
-          parts.forEach((part) => {
-            if (!part) return;
-
-            if (/^\s+$/.test(part)) {
-              fragment.append(document.createTextNode(" "));
-              return;
-            }
-
-            fragment.append(makeWord(part, index));
-            index += 1;
-          });
-
-          child.replaceWith(fragment);
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          walk(child);
-        }
-      });
-    };
-
-    walk(element);
-  };
-
-  const splitForMask = (element) => {
-    walkWords(element, (text, index) => {
-      const word = document.createElement("span");
-      word.className = "word";
-      word.style.setProperty("--i", String(index));
-
-      const inner = document.createElement("span");
-      inner.className = "word-inner";
-      inner.textContent = text;
-
-      word.append(inner);
-      return word;
-    });
-
-    element.classList.add("split-ready");
-  };
-
-  const splitForScrub = (element) => {
-    walkWords(element, (text) => {
-      const word = document.createElement("span");
-      word.className = "scrub-word";
-      word.textContent = text;
-      return word;
-    });
-
-    element.classList.add("scrub-ready");
-  };
-
-  /* ---------- Typewriter ---------- */
-  const typedText = document.getElementById("typedText");
-  const phrases = [
-    "I live for play & possibility.",
-    "I build worlds people love.",
-    "I make good days happen.",
-    "I turn ideas into servers.",
-  ];
-
-  if (typedText) {
-    if (prefersReducedMotion) {
-      typedText.textContent = phrases[0];
-    } else {
-      let phraseIndex = 0;
-      let charIndex = 0;
-      let deleting = false;
-
-      const type = () => {
-        const phrase = phrases[phraseIndex];
-        charIndex += deleting ? -1 : 1;
-        typedText.textContent = phrase.slice(0, charIndex);
-
-        let delay = deleting ? 30 : 56;
-
-        if (!deleting && charIndex === phrase.length) {
-          delay = 2100;
-          deleting = true;
-        } else if (deleting && charIndex === 0) {
-          deleting = false;
-          phraseIndex = (phraseIndex + 1) % phrases.length;
-          delay = 340;
-        }
-
-        window.setTimeout(type, delay + (deleting ? 0 : Math.random() * 26));
-      };
-
-      window.setTimeout(type, 760);
-    }
-  }
-
-  /* ---------- Word reveals ---------- */
-  const splitTargets = Array.from(document.querySelectorAll("[data-split]"));
-  const heroLine = document.querySelector("#hero-title [data-split]");
-
-  const revealInstantly = (element) => {
-    element.classList.add("is-instant", "is-visible");
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => element.classList.remove("is-instant"));
-    });
-  };
-
-  const handleRevealEntry = (entry) => {
-    if (!entry.isIntersecting) return;
-
-    if (scrollDirection === "up") {
-      if (!entry.target.classList.contains("is-visible")) revealInstantly(entry.target);
-    } else {
-      entry.target.classList.add("is-visible");
-    }
-  };
-
-  if (!prefersReducedMotion) {
-    splitTargets.forEach(splitForMask);
-
-    if (heroLine) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => heroLine.classList.add("is-visible"));
-      });
-    }
-  }
-
-  if ("IntersectionObserver" in window && !prefersReducedMotion) {
-    const splitObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(handleRevealEntry);
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" }
-    );
-
-    splitTargets.forEach((target) => {
-      if (target !== heroLine) splitObserver.observe(target);
-    });
-  } else {
-    splitTargets.forEach((target) => target.classList.add("is-visible"));
-  }
-
-  /* ---------- Scroll-linked word fill ---------- */
-  const scrubElement = document.querySelector("[data-scrub]");
-  let scrubWords = [];
-
-  if (scrubElement && !prefersReducedMotion) {
-    splitForScrub(scrubElement);
-    scrubWords = Array.from(scrubElement.querySelectorAll(".scrub-word"));
-  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
 
   /* ---------- Reveal on scroll ---------- */
-  // Alternate the horizontal entrance direction for project rows.
-  document.querySelectorAll(".work-list > .project").forEach((project, index) => {
-    project.setAttribute("data-reveal", index % 2 === 0 ? "left" : "right");
-  });
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
 
-  const revealElements = Array.from(document.querySelectorAll("[data-reveal]"));
-
-  document.querySelectorAll("[data-stagger]").forEach((group) => {
-    Array.from(group.children).forEach((child, index) => {
-      if (child.hasAttribute("data-reveal")) {
-        child.style.setProperty("--reveal-delay", `${index * 85}ms`);
-      }
-    });
-  });
-
-  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-    revealElements.forEach((element) => element.classList.add("is-visible"));
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function (el) { el.classList.add("in"); });
   } else {
-    root.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+        } else if (entry.boundingClientRect.top > 0) {
+          // The part is below the screen again after scrolling up.
+          // Hide it so it fades in once more on the next scroll down.
+          entry.target.classList.remove("in");
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(handleRevealEntry);
-      },
-      {
-        threshold: 0.08,
-        rootMargin: "0px 0px -2% 0px",
-      }
-    );
-
-    revealElements.forEach((element) => revealObserver.observe(element));
+    revealEls.forEach(function (el) { io.observe(el); });
   }
 
-  const resetBelowViewport = (margin = 0) => {
-    const resetLine = window.innerHeight + margin;
+  /* ---------- Work cards: active card ---------- */
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var activeIndex = 0;
+  cards.forEach(function (c, i) { if (c.classList.contains("is-active")) activeIndex = i; });
 
-    [...revealElements, ...splitTargets].forEach((element) => {
-      if (element === heroLine) return;
-      if (element.getBoundingClientRect().top >= resetLine) {
-        element.classList.remove("is-visible");
-      }
+  function setActiveCard(card) {
+    cards.forEach(function (c) { c.classList.toggle("is-active", c === card); });
+  }
+
+  cards.forEach(function (card, i) {
+    card.addEventListener("pointerenter", function () { activeIndex = i; setActiveCard(card); });
+    card.addEventListener("focusin", function () { activeIndex = i; setActiveCard(card); });
+  });
+
+  // Let the highlight walk through the cards while the work section is on screen.
+  // It pauses when the pointer or keyboard focus is on the cards.
+  var cardsWrap = document.querySelector(".cards");
+  var workSection = document.getElementById("work");
+
+  if (cards.length > 1 && cardsWrap && !reduceMotion) {
+    var cardsPaused = false;
+    var workVisible = false;
+
+    cardsWrap.addEventListener("pointerenter", function () { cardsPaused = true; });
+    cardsWrap.addEventListener("pointerleave", function () { cardsPaused = false; });
+    cardsWrap.addEventListener("focusin", function () { cardsPaused = true; });
+    cardsWrap.addEventListener("focusout", function () { cardsPaused = false; });
+
+    if (workSection && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        workVisible = entries[0].isIntersecting;
+      }, { threshold: 0.25 }).observe(workSection);
+    } else {
+      workVisible = true;
+    }
+
+    setInterval(function () {
+      if (cardsPaused || !workVisible || document.hidden) return;
+      activeIndex = (activeIndex + 1) % cards.length;
+      setActiveCard(cards[activeIndex]);
+    }, 3200);
+  }
+
+  /* ---------- Canvas helper ---------- */
+  function setupCanvas(canvas) {
+    var ctx = canvas.getContext("2d");
+    var w = 0;
+    var h = 0;
+    var dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener("resize", function () {
+      resize();
+      if (canvas.onResize) canvas.onResize();
     });
-  };
 
-  const revealAboveViewport = () => {
-    [...revealElements, ...splitTargets].forEach((element) => {
-      if (element === heroLine || element.classList.contains("is-visible")) return;
-      if (element.getBoundingClientRect().bottom <= 0) {
-        revealInstantly(element);
+    return { ctx: ctx, resize: resize, w: function () { return w; }, h: function () { return h; } };
+  }
+
+  /* ---------- Particle wave ---------- */
+  function initWave() {
+    var canvas = document.getElementById("wave");
+    if (!canvas) return;
+
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx;
+
+    var COUNT = 3600;
+    var parts = [];
+
+    for (var i = 0; i < COUNT; i++) {
+      var d = Math.random();
+      parts.push({
+        x: Math.random(),
+        d: d * d,                         // denser near the crest
+        sp: 0.3 + Math.random() * 1.4,    // drift speed
+        sz: Math.random() < 0.14 ? 2 : 1,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+
+    function profile(x, t) {
+      // Big moving ridges
+      var v = 0.32;
+      v += 0.20 * Math.sin(x * 7.5 + t * 0.55);
+      v += 0.13 * Math.sin(x * 15.0 - t * 0.9 + 1.3);
+      v += 0.07 * Math.sin(x * 29.0 + t * 1.5 + 0.4);
+
+      // Three tall peaks that wander slowly
+      var peaks = [
+        [0.24 + 0.07 * Math.sin(t * 0.21), 0.080, 0.34 + 0.08 * Math.sin(t * 0.33)],
+        [0.52 + 0.06 * Math.sin(t * 0.17 + 2.0), 0.060, 0.24 + 0.07 * Math.sin(t * 0.27 + 1.0)],
+        [0.80 + 0.06 * Math.sin(t * 0.19 + 4.0), 0.075, 0.28 + 0.07 * Math.sin(t * 0.24 + 2.4)]
+      ];
+
+      for (var k = 0; k < peaks.length; k++) {
+        var dx = x - peaks[k][0];
+        v += peaks[k][2] * Math.exp(-(dx * dx) / (2 * peaks[k][1] * peaks[k][1]));
       }
-    });
-  };
 
-  let resetAtTopDone = false;
+      // Taper the ends so the wave sits in the frame
+      var edge = Math.min(1, Math.min(x, 1 - x) / 0.07);
+      v *= 0.25 + 0.75 * edge;
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (window.scrollY > 4) {
-        resetAtTopDone = false;
+      return Math.max(0.06, Math.min(1, v));
+    }
+
+    function colorFor(d, ridge) {
+      // crest: ice → pale blue → blue → deep blue
+      var v = d * (0.55 + ridge * 0.6);
+      if (v < 0.045) return "230,246,255";
+      if (v < 0.15) return "198,232,252";
+      if (v < 0.34) return "156,214,246";
+      if (v < 0.7) return "110,190,238";
+      return "72,158,220";
+    }
+
+    function draw(t) {
+      var w = c.w();
+      var h = c.h();
+      if (!w || !h) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (var i = 0; i < COUNT; i++) {
+        var p = parts[i];
+        var x = (p.x + t * 0.0035 * p.sp) % 1;
+        if (x < 0) x += 1;
+
+        var ridge = profile(x, t);
+        var topY = h - ridge * h * 0.94;
+        var y = topY + p.d * (h - topY);
+
+        var shimmer = 0.62 + 0.38 * Math.sin(t * 2.2 + p.ph);
+        var rgb = colorFor(p.d, ridge);
+        var alpha = (0.28 + 0.55 * (1 - p.d)) * shimmer;
+
+        ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+        ctx.fillRect(x * w, y, p.sz, p.sz);
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    if (reduceMotion) {
+      draw(3);
+      canvas.onResize = function () { draw(3); };
+      return;
+    }
+
+    var start = null;
+
+    function loop(now) {
+      if (start === null) start = now;
+      draw((now - start) / 1000);
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Light-blue leaf tree ---------- */
+  function initTree() {
+    var canvas = document.getElementById("tree");
+    if (!canvas) return;
+
+    var c = setupCanvas(canvas);
+    var ctx = c.ctx;
+
+    // Seeded random so the tree keeps its shape on resize
+    var seed = 20261219;
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    var branches = [];
+    var leaves = [];
+    var fallers = [];
+    var layer = document.createElement("canvas");
+    var lctx = layer.getContext("2d");
+    var size = { w: 0, h: 0, dpr: 1 };
+
+    // Light-blue palette, darkest at the edges, brightest at the crown
+    var TONES = [
+      "30,90,160",
+      "46,122,194",
+      "72,158,220",
+      "110,190,238",
+      "156,214,246",
+      "198,232,252",
+      "230,246,255"
+    ];
+
+    function leafCluster(x, y, len) {
+      var count = 58 + Math.floor(rnd() * 38);
+      var spread = len * 1.9 + Math.min(size.w, size.h) * 0.062;
+      for (var i = 0; i < count; i++) {
+        var a = rnd() * Math.PI * 2;
+        var r = Math.pow(rnd(), 1.3) * spread;
+        leaves.push({
+          x: x + Math.cos(a) * r * 1.15,
+          y: y + Math.sin(a) * r * 0.78,
+          rx: 2.4 + Math.pow(rnd(), 2) * 6,
+          ry: 1.3 + Math.pow(rnd(), 2) * 3,
+          rot: rnd() * Math.PI,
+          tone: rnd(),
+          ph: rnd() * Math.PI * 2
+        });
+      }
+    }
+
+    function grow(x, y, ang, len, width, depth) {
+      var x2 = x + Math.cos(ang) * len;
+      var y2 = y + Math.sin(ang) * len;
+      branches.push({ x1: x, y1: y, x2: x2, y2: y2, w: width, d: depth });
+
+      // A short side twig from the middle of mid-level branches
+      if (depth >= 1 && depth <= 3 && rnd() < 0.8) {
+        var t = 0.45 + rnd() * 0.25;
+        var sx = x + (x2 - x) * t;
+        var sy = y + (y2 - y) * t;
+        var sideAng = ang + (rnd() < 0.5 ? -1 : 1) * (0.7 + rnd() * 0.5);
+        var twigLen = len * (0.42 + rnd() * 0.22);
+        var tx = sx + Math.cos(sideAng) * twigLen;
+        var ty = sy + Math.sin(sideAng) * twigLen;
+        branches.push({ x1: sx, y1: sy, x2: tx, y2: ty, w: width * 0.5, d: depth + 1 });
+        leafCluster(tx, ty, twigLen * 0.7);
+      }
+
+      if (depth >= 6 || len < 7) {
+        leafCluster(x2, y2, len);
         return;
       }
 
-      if (scrollDirection === "up" && !resetAtTopDone) {
-        resetBelowViewport(24);
-        resetAtTopDone = true;
-      }
-    },
-    { passive: true }
-  );
-
-  /* ---------- Header + scroll choreography ---------- */
-  const header = document.getElementById("siteHeader");
-  const scrollProgress = document.getElementById("scrollProgress");
-  const heroSection = document.querySelector(".hero");
-  const heroVisual = document.querySelector(".hero-visual");
-  const contactPanel = document.querySelector(".contact-panel");
-  const contactStar = document.querySelector(".contact-star");
-
-  const updateHeader = () => {
-    header?.classList.toggle("is-scrolled", window.scrollY > 6);
-  };
-
-  let ticking = false;
-  let lastScrubCount = -1;
-
-  const updateScroll = () => {
-    ticking = false;
-
-    const scrollY = window.scrollY;
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollable > 0 ? clamp(scrollY / scrollable, 0, 1) : 0;
-
-    if (scrollProgress) {
-      scrollProgress.style.transform = `scaleX(${progress})`;
-    }
-
-    updateHeader();
-
-    if (!prefersReducedMotion && heroVisual && heroSection) {
-      const rect = heroSection.getBoundingClientRect();
-      const travelled = clamp(-rect.top, 0, rect.height);
-      heroVisual.style.setProperty("--parallax", `${travelled * 0.14}px`);
-    }
-
-    if (!prefersReducedMotion && scrubWords.length && scrubElement) {
-      const rect = scrubElement.getBoundingClientRect();
-      const start = window.innerHeight * 0.85;
-      const end = window.innerHeight * 0.42;
-      const fill = clamp((start - rect.top) / (start - end), 0, 1);
-      const litCount = Math.round(fill * scrubWords.length);
-
-      if (litCount !== lastScrubCount) {
-        lastScrubCount = litCount;
-        scrubWords.forEach((word, index) => {
-          word.classList.toggle("is-lit", index < litCount);
-        });
+      var kids = depth === 0 ? 3 : 2 + (rnd() < 0.4 ? 1 : 0);
+      for (var k = 0; k < kids; k++) {
+        var spreadAng = (rnd() - 0.5) * 1.15;
+        var child = ang + spreadAng + (depth === 0 ? (k - 1) * 0.2 : 0);
+        grow(x2, y2, child, len * (0.7 + rnd() * 0.14), width * 0.68, depth + 1);
       }
     }
 
-    if (!prefersReducedMotion && contactStar && contactPanel) {
-      const rect = contactPanel.getBoundingClientRect();
-      const span = window.innerHeight + rect.height;
-      const journey = clamp((window.innerHeight - rect.top) / span, 0, 1);
-      contactStar.style.setProperty("--star-rot", `${journey * 110 - 55}deg`);
+    function leafColor(tone, bright) {
+      var v = Math.min(0.999, tone * 0.72 + bright * 0.55);
+      return TONES[Math.floor(v * TONES.length)];
     }
 
-    if (!prefersReducedMotion && scrollDirection === "up") {
-      resetBelowViewport(0);
+    function spawnFaller(anywhere) {
+      var w = size.w;
+      var h = size.h;
+      var top = h * 0.1;
+      var bottom = h * 0.72;
+      return {
+        x: w * (0.18 + rnd() * 0.64),
+        y: anywhere ? top + rnd() * (bottom - top) : top + rnd() * h * 0.08,
+        vy: 8 + rnd() * 16,
+        sway: 10 + rnd() * 22,
+        freq: 0.5 + rnd() * 1.1,
+        ph: rnd() * Math.PI * 2,
+        rot: rnd() * Math.PI * 2,
+        vr: (rnd() - 0.5) * 2.2,
+        rx: 2.4 + rnd() * 3.6,
+        ry: 1.2 + rnd() * 1.9,
+        tone: rnd(),
+        alpha: 0.45 + rnd() * 0.5
+      };
     }
 
-    if (!prefersReducedMotion && scrollDirection === "down") {
-      revealAboveViewport();
+    function build() {
+      branches = [];
+      leaves = [];
+      seed = 20261219;
+      var w = c.w();
+      var h = c.h();
+      if (!w || !h) return;
+      size.w = w;
+      size.h = h;
+      size.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      var baseX = w * 0.5;
+      var baseY = h * 0.97;
+      var trunkLen = h * 0.2;
+      var trunkTop = baseY - trunkLen;
+
+      // Main trunk upward
+      grow(baseX, baseY, -Math.PI / 2, trunkLen, Math.max(10, w * 0.028), 0);
+
+      // Extra branches sprouting from along the trunk to fill the middle
+      var extras = 3;
+      for (var e = 0; e < extras; e++) {
+        var f = 0.22 + e * 0.22;
+        var ey = baseY - trunkLen * f;
+        var side = e % 2 === 0 ? -1 : 1;
+        var ea = -Math.PI / 2 + side * (0.5 + rnd() * 0.3);
+        grow(baseX, ey, ea, trunkLen * (0.55 + rnd() * 0.18), Math.max(6, w * 0.016), 1);
+      }
+
+      // Static layer: glow, branches, canopy leaves
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      lctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+      lctx.clearRect(0, 0, w, h);
+      lctx.globalCompositeOperation = "lighter";
+
+      var cx = w * 0.5;
+      var cy = h * 0.34;
+      var g = lctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.55);
+      g.addColorStop(0, "rgba(72,158,220,0.26)");
+      g.addColorStop(0.55, "rgba(30,90,160,0.10)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      lctx.fillStyle = g;
+      lctx.fillRect(0, 0, w, h);
+
+      // Branches: layered blue strokes with a soft glow (trunk drawn in drawStem)
+      lctx.lineCap = "round";
+      for (var b = 0; b < branches.length; b++) {
+        var br = branches[b];
+        if (br.d === 0) continue;
+        var lw = Math.max(1, br.w * (1 - br.d * 0.08));
+        var mx = (br.x1 + br.x2) / 2;
+        var my = (br.y1 + br.y2) / 2;
+        lctx.beginPath();
+        lctx.moveTo(br.x1, br.y1);
+        lctx.quadraticCurveTo(mx + (br.x2 - br.x1) * 0.08, my, br.x2, br.y2);
+        lctx.strokeStyle = br.d < 2 ? "rgba(46,122,194,0.9)" : "rgba(30,90,160,0.75)";
+        lctx.lineWidth = lw * 0.62;
+        lctx.stroke();
+        lctx.strokeStyle = "rgba(198,232,252,0.35)";
+        lctx.lineWidth = Math.max(0.8, lw * 0.2);
+        lctx.stroke();
+      }
+
+      // Ground glow
+      var gg = lctx.createRadialGradient(w * 0.5, h * 0.97, 0, w * 0.5, h * 0.97, w * 0.44);
+      gg.addColorStop(0, "rgba(110,190,238,0.42)");
+      gg.addColorStop(0.5, "rgba(46,122,194,0.16)");
+      gg.addColorStop(1, "rgba(0,0,0,0)");
+      lctx.fillStyle = gg;
+      lctx.fillRect(0, h * 0.68, w, h * 0.32);
+
+      // Fallen leaves
+      for (var gp = 0; gp < 70; gp++) {
+        var gx = w * (0.14 + rnd() * 0.72);
+        var gy = h * (0.935 + rnd() * 0.055);
+        var ga = Math.max(0, 1 - Math.abs(gx - w * 0.5) / (w * 0.45));
+        lctx.save();
+        lctx.translate(gx, gy);
+        lctx.rotate(rnd() * Math.PI);
+        lctx.fillStyle = "rgba(" + TONES[rnd() < 0.5 ? 2 : 3] + "," + (0.18 + ga * 0.45).toFixed(3) + ")";
+        lctx.beginPath();
+        lctx.ellipse(0, 0, 2.5 + rnd() * 3.5, 1.2 + rnd() * 1.4, 0, 0, Math.PI * 2);
+        lctx.fill();
+        lctx.restore();
+      }
+
+      // Canopy leaves
+      for (var i = 0; i < leaves.length; i++) {
+        var p = leaves[i];
+        var bright = 1 - Math.min(1, Math.hypot(p.x - cx, p.y - cy) / (Math.max(w, h) * 0.52));
+        var rgb = leafColor(p.tone, bright * bright);
+        var alpha = 0.3 + 0.55 * Math.min(1, bright * 1.25) * (0.55 + 0.45 * p.tone);
+
+        lctx.save();
+        lctx.translate(p.x, p.y);
+        lctx.rotate(p.rot);
+        lctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+        lctx.beginPath();
+        lctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+        lctx.fill();
+        lctx.restore();
+      }
+
+      lctx.globalCompositeOperation = "source-over";
+
+      // Falling and drifting leaves
+      var want = Math.round(Math.min(130, Math.max(60, w / 7)));
+      fallers = [];
+      for (var f = 0; f < want; f++) fallers.push(spawnFaller(true));
     }
-  };
 
-  const requestTick = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(updateScroll);
-  };
+    function drawTrunk(t) {
+      var w = size.w;
+      var h = size.h;
+      var baseY = h * 0.97;
+      var topY = h * 0.77;
+      var x = w * 0.5;
+      var lw = Math.max(10, w * 0.028);
+      var span = baseY - topY;
 
-  updateScroll();
-  window.addEventListener("scroll", requestTick, { passive: true });
-  window.addEventListener("resize", requestTick, { passive: true });
+      // Breathing fade: the dissolve line sweeps up and down the lower trunk
+      var breath = 0.5 + 0.5 * Math.sin(t * 0.9);
+      var fadeStart = 0.08 + breath * 0.42;
 
-  /* ---------- Pointer flourishes ---------- */
-  if (finePointer && !prefersReducedMotion) {
-    document.querySelectorAll("[data-magnetic]").forEach((element) => {
-      element.addEventListener("pointermove", (event) => {
-        const rect = element.getBoundingClientRect();
-        const x = (event.clientX - rect.left - rect.width / 2) * 0.18;
-        const y = (event.clientY - rect.top - rect.height / 2) * 0.26;
+      var grad = ctx.createLinearGradient(x, baseY, x, topY);
+      grad.addColorStop(0, "rgba(46,122,194,0)");
+      grad.addColorStop(fadeStart, "rgba(46,122,194," + (0.12 + breath * 0.28).toFixed(3) + ")");
+      grad.addColorStop(1, "rgba(46,122,194,0.9)");
 
-        element.style.setProperty("--mx", `${x.toFixed(1)}px`);
-        element.style.setProperty("--my", `${y.toFixed(1)}px`);
-      });
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = lw * 0.62;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.quadraticCurveTo(x + w * 0.004, (baseY + topY) / 2, x, topY);
+      ctx.stroke();
 
-      element.addEventListener("pointerleave", () => {
-        element.style.setProperty("--mx", "0px");
-        element.style.setProperty("--my", "0px");
-      });
-    });
+      var grad2 = ctx.createLinearGradient(x, baseY, x, topY);
+      grad2.addColorStop(0, "rgba(198,232,252,0)");
+      grad2.addColorStop(fadeStart, "rgba(198,232,252," + (0.06 + breath * 0.14).toFixed(3) + ")");
+      grad2.addColorStop(1, "rgba(198,232,252,0.35)");
+      ctx.strokeStyle = grad2;
+      ctx.lineWidth = Math.max(0.8, lw * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(x, baseY);
+      ctx.quadraticCurveTo(x + w * 0.004, (baseY + topY) / 2, x, topY);
+      ctx.stroke();
 
-    document.querySelectorAll("[data-spotlight]").forEach((card) => {
-      card.addEventListener("pointermove", (event) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--sx", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--sy", `${event.clientY - rect.top}px`);
-      });
-    });
-
-    const tilt = document.getElementById("heroTilt");
-
-    if (tilt && heroSection) {
-      let tiltFrame = 0;
-
-      heroSection.addEventListener("pointermove", (event) => {
-        if (tiltFrame) return;
-
-        tiltFrame = requestAnimationFrame(() => {
-          tiltFrame = 0;
-
-          const rect = tilt.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width - 0.5;
-          const y = (event.clientY - rect.top) / rect.height - 0.5;
-
-          tilt.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
-          tilt.style.setProperty("--rx", `${(y * -8).toFixed(2)}deg`);
-        });
-      });
-
-      heroSection.addEventListener("pointerleave", () => {
-        tilt.style.setProperty("--rx", "0deg");
-        tilt.style.setProperty("--ry", "0deg");
-      });
+      // Dissolving motes rise and flicker around the fading base
+      for (var i = 0; i < 26; i++) {
+        var ph = i * 0.7;
+        var rise = (t * (0.18 + (i % 5) * 0.04) + i * 0.37) % 1;
+        var py = baseY - rise * span * (0.3 + fadeStart * 0.4);
+        var px = x + Math.sin(i * 2.4 + t * 0.7) * (5 + (i % 7) * 1.6);
+        var a = (1 - rise) * (0.25 + 0.35 * Math.max(0, Math.sin(t * 2.2 + ph)));
+        if (a <= 0.01) continue;
+        ctx.fillStyle = "rgba(198,232,252," + a.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(px, py, 0.7 + a * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    function drawStem(t) {
+      var w = size.w;
+      var h = size.h;
+      if (!w || !h) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+
+      ctx.drawImage(layer, 0, 0, w, h);
+      drawTrunk(t);
+
+      // Soft twinkle over the canopy
+      for (var i = 0; i < leaves.length; i += 5) {
+        var p = leaves[i];
+        var piece = Math.sin(t * 1.6 + p.ph);
+        if (piece < 0.72) continue;
+        var a = (piece - 0.72) / 0.28;
+        ctx.fillStyle = "rgba(230,246,255," + (a * 0.55).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.rx * 0.8, p.ry * 0.8, p.rot, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function stepFallers(t, dt) {
+      var w = size.w;
+      var h = size.h;
+      for (var i = 0; i < fallers.length; i++) {
+        var p = fallers[i];
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        p.ph += dt * 0.9;
+
+        var px = p.x + Math.sin(p.ph * p.freq) * p.sway * 0.05;
+        if (p.y > h * 0.955) {
+          fallers[i] = spawnFaller(false);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(px, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = "rgba(" + TONES[3 + Math.floor(p.tone * 3)] + "," + p.alpha.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    build();
+
+    if (reduceMotion) {
+      drawStem(0);
+      canvas.onResize = function () { build(); drawStem(0); };
+      return;
+    }
+
+    var start = null;
+    var last = 0;
+
+    function frame(now) {
+      if (start === null) { start = now; last = now; }
+      var t = (now - start) / 1000;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!canvas.isConnected) return;
+
+      var rect = canvas.getBoundingClientRect();
+      if (rect.bottom > -80 && rect.top < window.innerHeight + 80) {
+        drawStem(t);
+        ctx.globalCompositeOperation = "lighter";
+        stepFallers(t, dt);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      requestAnimationFrame(frame);
+    }
+
+    drawStem(0);
+    canvas.onResize = function () { build(); drawStem(0); };
+    requestAnimationFrame(frame);
   }
 
-  /* ---------- Mobile navigation ---------- */
-  const menuToggle = document.getElementById("menuToggle");
-  const mobileNav = document.getElementById("mobileNav");
-
-  const closeMenu = () => {
-    if (!menuToggle || !mobileNav) return;
-
-    menuToggle.classList.remove("is-open");
-    mobileNav.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open menu");
-  };
-
-  const openMenu = () => {
-    if (!menuToggle || !mobileNav) return;
-
-    menuToggle.classList.add("is-open");
-    mobileNav.classList.add("is-open");
-    menuToggle.setAttribute("aria-expanded", "true");
-    menuToggle.setAttribute("aria-label", "Close menu");
-  };
-
-  const toggleMenu = () => {
-    if (mobileNav?.classList.contains("is-open")) {
-      closeMenu();
-    } else {
-      openMenu();
-    }
-  };
-
-  menuToggle?.addEventListener("click", toggleMenu);
-
-  mobileNav?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu();
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!mobileNav?.classList.contains("is-open")) return;
-    if (mobileNav.contains(event.target) || menuToggle?.contains(event.target)) return;
-    closeMenu();
-  });
-
-  const desktopQuery = window.matchMedia("(min-width: 921px)");
-  desktopQuery.addEventListener?.("change", (event) => {
-    if (event.matches) closeMenu();
-  });
-
-  /* ---------- Active section ---------- */
-  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-  const mobileSectionLinks = Array.from(
-    document.querySelectorAll(".mobile-nav a[href^='#']:not(.mobile-nav-cta)")
-  );
-  const sectionLinks = [...navLinks, ...mobileSectionLinks];
-  const navSections = navLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
-  if ("IntersectionObserver" in window && navSections.length) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          sectionLinks.forEach((link) => {
-            link.classList.toggle(
-              "is-active",
-              link.getAttribute("href") === `#${entry.target.id}`
-            );
-          });
-        });
-      },
-      {
-        rootMargin: "-40% 0px -50% 0px",
-        threshold: 0,
-      }
-    );
-
-    navSections.forEach((section) => navObserver.observe(section));
-  }
-
-  /* ---------- Footer year ---------- */
-  const year = document.getElementById("year");
-  if (year) year.textContent = String(new Date().getFullYear());
-
-  /* ---------- Restore position ---------- */
-  window.addEventListener("load", resetScrollPosition, { once: true });
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) resetScrollPosition();
-  });
+  initWave();
+  initTree();
 })();
